@@ -16,13 +16,19 @@ a.tile:hover{border-color:#BAD80A}
 a.tile b{font:600 1.05rem 'Exo 2',sans-serif;display:block}
 a.tile span{color:#5C5A5A;font-size:14px}
 .tip{color:#5C5A5A;font-size:14px;margin-top:20px}
+h2{font:600 .95rem 'Exo 2',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#5C5A5A;margin:20px 0 8px;border-bottom:2px solid #BAD80A;padding-bottom:4px}
+.add{margin:-6px 0 14px 4px;font-size:13px}.add a{color:#4F5C00}
 </style>
 </head><body>
 <header><img src="apple-touch-icon.png" alt="">Barrett's Tools</header>
 <main id="list"></main>
 <script src="apps.js"></script>
 <script>
-document.getElementById('list').innerHTML = Object.keys(APPS).map(k => '<a class="tile" href="' + APPS[k].url + '"><b>' + APPS[k].name + '</b><span>' + APPS[k].blurb + '</span></a>').join('') +
-  '<p class="tip">iPhone: to put one tool on your Home Screen, open its page here (e.g. <a href="time/?stay">time/?stay</a>), tap Share, then Add to Home Screen. Or save this page for all the tools.</p>';
+const groups = {};
+Object.keys(APPS).forEach(k => (groups[APPS[k].group || 'Other'] = groups[APPS[k].group || 'Other'] || []).push(k));
+document.getElementById('list').innerHTML = Object.keys(groups).map(g => '<h2>' + g + '</h2>' + groups[g].map(k =>
+  '<a class="tile" href="' + APPS[k].url + '"><b>' + APPS[k].name + '</b><span>' + APPS[k].blurb + '</span></a>' +
+  '<div class="add"><a href="' + k + '/?stay">Add ' + APPS[k].short + ' to Home Screen</a></div>').join('')).join('') +
+  '<p class="tip">iPhone: tap "Add … to Home Screen" under a tool, then Share > Add to Home Screen. Or add this page to get all the tools in one icon.</p>';
 </script>
 </body></html>
