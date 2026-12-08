@@ -5,4 +5,6 @@ const BASE = 'https://script.google.com/a/macros/barrettshometheater.com/s/AKfyc
 const APPS = {
   time: { group: 'Projects', name: 'Professional Service Time', short: 'Time Tracker', url: BASE + '?app=time', blurb: 'Track design, PM and SIM time on projects and opportunities.' },
   co:   { group: 'Projects', name: 'Change Order Request', short: 'Change Orders', url: BASE + '?app=co', blurb: 'Request, revise, approve or decline a change order.' },
+  punch: { group: 'Projects', name: 'Punch List', short: 'Punch List', url: 'https://script.google.com/macros/s/AKfycbwyAs2TMVjU9-Uh9HWgoXglu1pz2yUQryuNTkQ9d2t7odsQQMa0iWFyEsCk0nlQnTlP/exec', blurb: 'Add punch list items as ProVision tickets and see open items.' },
+  finder: { group: 'Projects', name: 'D-Tools Product Finder', short: 'Products', url: 'https://script.google.com/a/macros/barrettshometheater.com/s/AKfycbwXnxPSKksRJMBr9-W0XaH-aQu34W5Sr9bXvoiYj7Yu4iFsqZswVUYkOiIrQT19HeF-4w/exec', blurb: 'Find projects and quotes that use a brand or product.' },
 };
