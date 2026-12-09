@@ -24,10 +24,15 @@ async function api(request, env, url) {
   if (!email.endsWith('@barrettshometheater.com')) return json({ ok: false, error: 'Not signed in.' }, 401);
 
   const app = url.pathname.split('/')[2] || '';
-  let urls = {};
-  try { urls = JSON.parse(env.APPS_SCRIPT_URLS || '{}'); } catch (e) { /* bad setting: handled below */ }
+  // Setup problems get a specific message so they're quick to fix in the dashboard.
+  if (!env.APPS_SCRIPT_KEY) return json({ ok: false, error: 'Setup: the APPS_SCRIPT_KEY secret is missing on the Worker.' }, 500);
+  if (!env.APPS_SCRIPT_URLS) return json({ ok: false, error: 'Setup: the APPS_SCRIPT_URLS secret is missing on the Worker.' }, 500);
+  let urls;
+  try { urls = JSON.parse(String(env.APPS_SCRIPT_URLS).replace(/[\u201C\u201D]/g, '"')); }
+  catch (e) { return json({ ok: false, error: 'Setup: APPS_SCRIPT_URLS is not valid JSON (' + e.message + ').' }, 500); }
   const target = urls[app];
-  if (!target || !env.APPS_SCRIPT_KEY) return json({ ok: false, error: 'Unknown app: ' + app }, 404);
+  if (!target) return json({ ok: false, error: 'Setup: APPS_SCRIPT_URLS has no entry for "' + app + '". It has: ' + Object.keys(urls).join(', ') }, 500);
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(target)) return json({ ok: false, error: 'Setup: the APPS_SCRIPT_URLS link for "' + app + '" should look like https://script.google.com/macros/s/.../exec' }, 500);
 
   let payload = {};
   try { payload = await request.json(); } catch (e) { return json({ ok: false, error: 'Bad request body.' }, 400); }
@@ -41,7 +46,7 @@ async function api(request, env, url) {
   });
   const text = await res.text();
   // Pass JSON through; anything else (an Apps Script error page) becomes a plain error.
-  try { JSON.parse(text); } catch (e) { return json({ ok: false, error: 'The app returned an error.' }, 502); }
+  try { JSON.parse(text); } catch (e) { return json({ ok: false, error: 'The app returned an error (HTTP ' + res.status + '). Check the Apps Script deployment is set to Anyone and runs the latest version.' }, 502); }
   return new Response(text, { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
 
