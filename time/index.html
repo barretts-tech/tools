@@ -1,22 +1,692 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Time Tracker</title>
+<html>
+<head>
+<!-- Served from barrettsapps.tech. Source: D-Tools Automation Apps Script, TimeTrackerPage.html; keep the two in step. -->
 <meta name="apple-mobile-web-app-title" content="Time Tracker">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="icon" href="../favicon.png">
-<style>body{margin:0;background:#181717;color:#fff;font:16px system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}a{color:#BAD80A}</style>
-</head><body>
-<div><img src="../apple-touch-icon.png" width="72" height="72" alt=""><p>Opening Time Tracker…</p><p><a id="go" href="#">Tap here if it doesn't open</a></p></div>
-<script src="../apps.js"></script>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.png">
+<script>window.GS_APP = 'time';</script>
+<script src="/gs.js"></script>
+
+<base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Barrett's Technology Solutions – web app brand tokens
+   Paste into the <style> block of every app. Light and dark themes included. */
+
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&display=swap');
+
+:root {
+  /* Brand */
+  --brand-green: #BAD80A;        /* primary brand green */
+  --brand-green-hover: #A6C108;
+  --brand-green-ink: #4F5C00;    /* green for text/links on light backgrounds */
+  --brand-black: #181717;        /* logo black */
+  --on-green: #181717;           /* text on green buttons/badges, always dark */
+
+  /* Surfaces & text (light) */
+  --bg: #F7F7F5;
+  --surface: #FFFFFF;
+  --surface-alt: #EFEFEC;
+  --border: #DDDCD8;
+  --text: #181717;
+  --text-muted: #5C5A5A;
+  --accent-text: var(--brand-green-ink);
+
+  /* Status */
+  --success: #2E7D32;
+  --warning: #B26A00;
+  --danger: #C62828;
+  --info: #1F5FA8;
+
+  /* Type */
+  --font-heading: 'Exo 2', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Shape */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --shadow: 0 1px 3px rgba(24, 23, 23, 0.08), 0 4px 12px rgba(24, 23, 23, 0.06);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121111;
+    --surface: #1E1D1D;
+    --surface-alt: #2A2828;
+    --border: #3A3838;
+    --text: #F2F2F0;
+    --text-muted: #B5B2B2;
+    --accent-text: var(--brand-green);
+    --success: #66BB6A;
+    --warning: #FFB74D;
+    --danger: #EF5350;
+    --info: #64A8F0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121111;
+  --surface: #1E1D1D;
+  --surface-alt: #2A2828;
+  --border: #3A3838;
+  --text: #F2F2F0;
+  --text-muted: #B5B2B2;
+  --accent-text: var(--brand-green);
+  --success: #66BB6A;
+  --warning: #FFB74D;
+  --danger: #EF5350;
+  --info: #64A8F0;
+  color-scheme: dark;
+}
+
+/* Base */
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 600; line-height: 1.2; margin: 0 0 0.5em; }
+a { color: var(--accent-text); }
+
+/* App header: always brand black, inverse logo */
+.app-header { background: var(--brand-black); color: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 3px solid var(--brand-green); }
+.app-header img { height: 32px; width: auto; display: block; }
+.app-header .app-title { font-family: var(--font-heading); font-weight: 600; font-size: 1.1rem; color: #FFFFFF; }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+
+/* Buttons */
+.btn { font: 600 0.95rem var(--font-body); border-radius: var(--radius); padding: 10px 18px; min-height: 44px; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--brand-green); color: var(--on-green); }
+.btn-primary:hover { background: var(--brand-green-hover); }
+.btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--surface-alt); }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--brand-green); outline-offset: 2px; }
+
+/* Forms */
+label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+input, select, textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; min-height: 44px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); border-bottom: 2px solid var(--brand-green); padding: 8px; }
+td { border-bottom: 1px solid var(--border); padding: 8px; }
+
+/* Badge */
+.badge { display: inline-block; background: var(--brand-green); color: var(--on-green); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+
+body{margin:0}
+main{max-width:760px;margin:0 auto;padding:12px 16px 40px}
+.card{margin-bottom:14px}
+.card h2{font-size:1.05rem;margin:0 0 8px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=search],input[type=date],input[type=time],textarea,select{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:8px 10px;border-radius:8px}
+textarea{min-height:60px}
+.hide{display:none!important}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{flex:1;min-height:44px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;font:600 15px var(--font-body);cursor:pointer}
+.tabs button.on{background:var(--brand-black);color:#fff;border-color:var(--brand-black)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 28%;min-height:40px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--brand-green);color:var(--on-green);border-color:var(--brand-black);font-weight:700}
+.now{border-left:6px solid var(--brand-green)}
+.now.idle{border-left-color:var(--border)}
+.clock{font:700 3rem/1.1 var(--font-heading);letter-spacing:.02em;margin:6px 0;font-variant-numeric:tabular-nums}
+.clock.pomo{color:var(--accent-text)}
+.jobline{font-weight:600}
+.muted{color:var(--text-muted);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row .btn{flex:1 1 30%}
+.btn-danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.results{max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:8px;margin-top:6px}
+.results button{display:block;width:100%;text-align:left;padding:9px 10px;min-height:44px;border:0;border-bottom:1px solid var(--border);background:none;color:inherit;font-size:15px;cursor:pointer}
+.results button:hover{background:var(--surface-alt)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:9px;margin-right:6px;vertical-align:1px;background:var(--surface-alt);color:var(--text-muted)}
+.tag.opp{background:#FFF1D6;color:#7A4A00}
+.picked{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border:2px solid var(--brand-green);border-radius:8px;margin-top:6px}
+.picked button{min-height:36px;padding:4px 12px}
+.quick{display:flex;flex-direction:column;gap:6px}
+.quick button{text-align:left;padding:8px 10px;min-height:48px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:inherit;cursor:pointer;font-size:14px}
+.quick button:hover{border-color:var(--brand-green)}
+.quick button b{display:block;font-size:15px}
+.day{margin-top:12px}
+.day h3{font-size:.95rem;display:flex;justify-content:space-between;border-bottom:2px solid var(--brand-green);padding-bottom:4px;margin-bottom:4px}
+.ent{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}
+.ent .h{min-width:52px;font-weight:700;font-variant-numeric:tabular-nums}
+.ent .d{flex:1;min-width:0}
+.ent .a{display:flex;gap:4px}
+.ent .a button{min-height:34px;padding:4px 10px;font-size:13px}
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.weeknav button{min-height:40px;padding:4px 14px}
+.total{font:700 1.4rem var(--font-heading)}
+.msg{padding:10px 12px;border-radius:8px;margin-top:10px}
+.msg.ok{background:#eef6c8;color:#181717}
+.msg.err{background:#fde2e2;color:#7a1010}
+.warn{background:#FFF1D6;color:#5a3a00;padding:10px 12px;border-radius:8px;margin-top:10px}
+.sumperson{margin-top:14px}
+.sumperson summary{cursor:pointer;font-weight:700;display:flex;justify-content:space-between;padding:8px 0;border-bottom:2px solid var(--brand-green)}
+.sumperson td{font-size:14px;padding:6px}
+.edit{background:var(--surface-alt);border-radius:8px;padding:8px 10px;margin:6px 0}
+.check{display:flex;align-items:center;gap:8px;font-weight:400;margin:8px 0 0}
+.check input{width:20px;height:20px}
+.popout{display:flex;justify-content:flex-end;margin:-4px 0 10px}
+.popout button{min-height:36px;padding:4px 12px;font-size:14px}
+@media (max-width:700px),(pointer:coarse){.popout{display:none}}
+body.mini .app-header{padding:6px 10px}
+body.mini .app-header img{height:22px}
+body.mini main{padding:8px}
+body.mini #tabs,body.mini #startCard,body.mini .popout,body.mini #changeBtn,body.mini #longWarn,body.mini #quickHint{display:none!important}
+body.mini .card{padding:10px;margin-bottom:8px}
+body.mini .clock{font-size:2.4rem}
+body.mini #runNotes{min-height:44px}
+body.mini .quick button{min-height:40px;padding:6px 8px}
+.fullLink{display:none;text-align:center;font-size:13px;margin-top:6px}
+body.mini .fullLink{display:block}
+</style>
+<title>Project Professional Service Time Tracker</title>
+</head>
+<body>
+<header class="app-header"><img src="data:image/png;base64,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" alt="Barrett's" style="height:36px;vertical-align:middle"> <span style="margin-left:10px;font-family:'Exo 2',sans-serif;font-weight:600">Professional Service Time</span></header>
+<main>
+  <div class="tabs" id="tabs">
+    <button data-v="track" class="on">Track</button>
+    <button data-v="week">My week</button>
+    <button data-v="summary" class="hide" id="sumTab">Summary</button>
+  </div>
+  <div class="popout"><button class="btn btn-secondary" id="popBtn">Pop out timer ↗</button></div>
+
+  <section id="v-track">
+    <div class="card now idle" id="nowCard">
+      <div id="idle"><h2>Not tracking</h2><div class="muted">Pick a job and item below, or tap a recent one.</div></div>
+      <div id="running" class="hide">
+        <div class="muted" id="runMode">Timer</div>
+        <div class="clock" id="clock">0:00:00</div>
+        <div class="jobline" id="runJob"></div>
+        <div class="muted" id="runItem"></div>
+        <label for="runNotes">Notes</label>
+        <textarea id="runNotes" placeholder="What you're working on (optional)"></textarea>
+        <div id="longWarn" class="warn hide">This timer has been running a long time. If you forgot to stop it, enter when you stopped:
+          <div class="row"><input type="time" id="stopAt" style="flex:1 1 40%"><button class="btn btn-primary" id="stopAtBtn">Stop at this time</button></div></div>
+        <div class="row">
+          <button class="btn btn-primary" id="stopBtn">Stop and save</button>
+          <button class="btn btn-secondary" id="changeBtn">Change job or item</button>
+          <button class="btn btn-danger" id="discardBtn">Discard</button>
+        </div>
+      </div>
+      <div id="breakBox" class="hide">
+        <div class="muted" id="breakLabel">Break</div>
+        <div class="clock" id="breakClock">5:00</div>
+        <div class="row"><button class="btn btn-primary" id="nextPomo">Start next session</button><button class="btn btn-secondary" id="skipBreak">End break</button></div>
+      </div>
+      <div id="nowMsg"></div>
+      <div id="pending" class="warn hide"></div>
+    </div>
+
+    <div class="card" id="quickCard">
+      <h2>Switch to</h2>
+      <div class="muted" id="quickHint">One tap saves the running timer and starts this one.</div>
+      <div class="quick" id="quick"></div>
+    </div>
+
+    <div class="card" id="startCard">
+      <h2 id="startTitle">Start something</h2>
+      <label>Job</label>
+      <div id="jobPick">
+        <div class="seg" id="jobFilter">
+          <button data-v="recent" class="on">Recent</button><button data-v="Project">Projects</button><button data-v="Opportunity">Opportunities</button>
+        </div>
+        <input type="search" id="jobQ" placeholder="Search number, name or client" style="margin-top:8px">
+        <div class="results" id="jobResults"></div>
+        <div class="muted" id="jobStatus">Loading projects and opportunities…</div>
+      </div>
+      <div class="picked hide" id="jobPicked"><div id="jobPickedText"></div><button class="btn btn-secondary" id="jobClear">Change</button></div>
+
+      <label for="item">Item</label>
+      <select id="item"></select>
+      <label class="check"><input type="checkbox" id="allItems"> Show items for other roles</label>
+
+      <div id="notesWrap"><label for="notes">Notes</label><textarea id="notes" placeholder="Optional"></textarea></div>
+
+      <label>How</label>
+      <div class="seg" id="mode"><button data-v="timer" class="on">Timer</button><button data-v="pomodoro">Pomodoro</button><button data-v="manual">Enter time</button></div>
+      <div id="manualWrap" class="hide">
+        <label for="mDate">Date</label><input type="date" id="mDate">
+        <label for="mDur">Duration</label><input type="text" id="mDur" inputmode="decimal" placeholder="1.5 or 1:30 or 45m">
+        <label for="mStart">Start time (optional)</label><input type="time" id="mStart">
+      </div>
+      <div id="pomoWrap" class="hide">
+        <div style="display:flex;gap:8px">
+          <div style="flex:1"><label for="pFocus">Focus (min)</label><input type="number" id="pFocus" min="1" max="180" inputmode="numeric"></div>
+          <div style="flex:1"><label for="pBreak">Break (min)</label><input type="number" id="pBreak" min="0" max="60" inputmode="numeric"></div>
+          <div style="flex:1"><label for="pLong">Every 4th (min)</label><input type="number" id="pLong" min="0" max="90" inputmode="numeric"></div>
+        </div>
+        <div class="muted" style="margin-top:6px">Only focus time is logged. Your settings are remembered on this device. <a href="#" id="pReset">Reset</a></div>
+      </div>
+      <button class="btn btn-primary" id="goBtn" style="width:100%;min-height:52px;margin-top:14px">Start timer</button>
+      <button class="btn btn-secondary hide" id="cancelChange" style="width:100%;margin-top:8px">Cancel</button>
+      <div id="startMsg"></div>
+    </div>
+    <a href="#" class="fullLink" id="fullLink">Open the full app</a>
+  </section>
+
+  <section id="v-week" class="hide">
+    <div class="card">
+      <div class="weeknav"><button class="btn btn-secondary" id="wPrev">‹</button><div style="text-align:center"><div id="wLabel" class="jobline"></div><div class="total" id="wTotal"></div></div><button class="btn btn-secondary" id="wNext">›</button></div>
+      <div id="wBody"></div>
+    </div>
+  </section>
+
+  <section id="v-summary" class="hide">
+    <div class="card">
+      <div class="weeknav"><button class="btn btn-secondary" id="sPrev">‹</button><div style="text-align:center"><div id="sLabel" class="jobline"></div><div class="total" id="sTotal"></div></div><button class="btn btn-secondary" id="sNext">›</button></div>
+      <div class="muted" id="sPending"></div>
+      <div id="sBody"></div>
+    </div>
+  </section>
+</main>
 <script>
-const app = APPS['time'];
-document.getElementById('go').href = app.url;
-// ?stay shows this page instead of forwarding, so it can be added to the Home Screen.
-if (/[?&]stay\b/.test(location.search)) {
-  // Clean the address so the Home Screen icon saves the plain launcher link, which forwards.
-  history.replaceState(null, '', location.pathname);
-  document.querySelector('p').textContent = 'To add this to your Home Screen: tap Share, then Add to Home Screen.';
-} else location.replace(app.url);
+const $ = id => document.getElementById(id);
+const run = (fn, ...args) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e))[fn](...args));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let S = null, jobs = [], recentJobs = [], picked = null, changing = false, tick = null, clockOffset = 0;
+let pomoCount = 0, breakEnd = 0, lastPomo = null, weekDay = null, sumDay = null, beeped = false;
+
+const hm = m => { m = Math.round(m); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+const hrs = m => (Math.round(m / 0.6) / 100).toFixed(2);
+const jobText = j => (j.type === 'Opportunity' ? '<span class="tag opp">OPP</span>' : '') + esc(j.number) + ' ' + esc(j.name) + (j.client && j.name.indexOf(j.client) === -1 ? ' <span class="muted">· ' + esc(j.client) + '</span>' : '');
+const now = () => Date.now() + clockOffset;
+function msg(el, text, ok) { $(el).innerHTML = text ? '<div class="msg ' + (ok ? 'ok' : 'err') + '">' + esc(text) + '</div>' : ''; if (ok && text) setTimeout(() => { if ($(el).textContent === text) $(el).innerHTML = ''; }, 4000); }
+const errText = e => (e && e.message) || String(e);
+function segVal(id) { const b = document.querySelector('#' + id + ' button.on'); return b ? b.dataset.v : ''; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.seg button, .tabs button'); if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  if (b.parentElement.id === 'tabs') showTab(b.dataset.v);
+  if (b.parentElement.id === 'mode') refreshMode();
+  if (b.parentElement.id === 'jobFilter') renderJobs();
+});
+
+// ---------- Startup ----------
+let mini = false;
+try { google.script.url.getLocation(loc => { mini = loc.parameter && loc.parameter.mini === '1'; document.body.classList.toggle('mini', mini); }); } catch (e) { /* not in Apps Script */ }
+run('otInit').then(d => {
+  S = d; clockOffset = d.now - Date.now();
+  $('sumTab').classList.toggle('hide', !d.user.manager);
+  $('mDate').value = d.today;
+  recentJobs = uniqJobs(d.recent.map(r => r.job));
+  fillItems(); loadPomo(); renderQuick(); renderJobs(); refreshMode(); showRunning(d.running);
+  run('otJobs').then(r => {
+    jobs = r.jobs;
+    $('jobStatus').textContent = jobs.length + ' jobs loaded.' + (r.oppError ? ' Opportunities couldn\'t load: ' + r.oppError : '');
+    renderJobs();
+  }).catch(e => { $('jobStatus').textContent = 'Couldn\'t load jobs: ' + errText(e); });
+  // Pick up changes made in the other window (or on the phone) when this one comes back into view.
+  const sync = () => { if (document.hidden || !S || changing) return; if (queue.length) flush(); else refresh(); };
+  if (queue.length) flush(); else renderPending();
+  window.addEventListener('focus', sync);
+  document.addEventListener('visibilitychange', sync);
+  setInterval(sync, 60000);
+}).catch(e => { document.querySelector('main').innerHTML = '<div class="msg err">' + esc(errText(e)) + '</div>'; });
+
+function uniqJobs(list) { const seen = {}; return list.filter(j => j && j.id && !seen[j.id] && (seen[j.id] = 1)); }
+
+// ---------- Items ----------
+function fillItems(keep) {
+  const all = $('allItems').checked, cur = keep || $('item').value;
+  const groups = {};
+  S.items.filter(i => all || i.mine).forEach(i => { (groups[i.group || 'Other'] = groups[i.group || 'Other'] || []).push(i); });
+  $('item').innerHTML = '<option value="">Pick an item…</option>' + Object.keys(groups).map(g =>
+    '<optgroup label="' + esc(g) + '">' + groups[g].map(i => '<option>' + esc(i.item) + '</option>').join('') + '</optgroup>').join('');
+  if (cur) { if (![...$('item').options].some(o => o.value === cur)) $('item').insertAdjacentHTML('beforeend', '<option>' + esc(cur) + '</option>'); $('item').value = cur; }
+}
+$('allItems').addEventListener('change', () => fillItems());
+
+// ---------- Job picker ----------
+$('jobQ').addEventListener('input', renderJobs);
+function renderJobs() {
+  const f = segVal('jobFilter'), q = $('jobQ').value.trim().toLowerCase();
+  let list = f === 'recent' && !q ? recentJobs : jobs.filter(j => f === 'recent' || j.type === f);
+  if (q) list = (f === 'recent' ? jobs.concat(recentJobs) : list).filter(j => (j.number + ' ' + j.name + ' ' + j.client).toLowerCase().indexOf(q) !== -1);
+  list = uniqJobs(list).slice(0, 60);
+  $('jobResults').innerHTML = list.length ? list.map((j, i) => '<button data-i="' + i + '">' + jobText(j) + '</button>').join('')
+    : '<div class="muted" style="padding:10px">' + (f === 'recent' && !q ? 'No recent jobs yet. Search, or pick Projects or Opportunities.' : 'No matches.') + '</div>';
+  $('jobResults').querySelectorAll('button').forEach(b => b.onclick = () => pickJob(list[+b.dataset.i]));
+}
+function pickJob(j) {
+  picked = j;
+  $('jobPickedText').innerHTML = jobText(j);
+  $('jobPick').classList.add('hide'); $('jobPicked').classList.remove('hide');
+}
+$('jobClear').onclick = () => { picked = null; $('jobPicked').classList.add('hide'); $('jobPick').classList.remove('hide'); $('jobQ').focus(); };
+
+// ---------- Quick switch ----------
+function renderQuick() {
+  const r = S.recent.filter(x => !(S.running && S.running.job.id === x.job.id && S.running.item === x.item)).slice(0, 8);
+  $('quickCard').classList.toggle('hide', !r.length);
+  $('quickHint').textContent = S.running ? 'One tap saves the running timer and starts this one.' : 'One tap starts a timer.';
+  $('quick').innerHTML = r.map((x, i) => '<button data-i="' + i + '"><b>' + jobText(x.job) + '</b>' + esc(x.item) + '</button>').join('');
+  $('quick').querySelectorAll('button').forEach(b => b.onclick = () => start(r[+b.dataset.i].job, r[+b.dataset.i].item, '', 'timer'));
+}
+
+// ---------- Pop-out ----------
+$('popBtn').onclick = () => {
+  const w = window.open('/time/?mini=1', 'ttMini', 'width=380,height=600,menubar=no,toolbar=no,location=no');
+  if (!w) msg('nowMsg', 'Your browser blocked the pop-out. Allow pop-ups for this page and try again.');
+};
+$('fullLink').onclick = e => { e.preventDefault(); window.open('/time/', '_blank'); };
+
+// ---------- Pomodoro preferences (per device) ----------
+function pomo() {
+  const n = (id, d, lo, hi) => { const v = Math.round(Number($(id).value)); return v >= lo && v <= hi ? v : d; };
+  return S ? { focus: n('pFocus', S.settings.pomodoro, 1, 180), brk: n('pBreak', S.settings.brk, 0, 60), longBrk: n('pLong', S.settings.longBrk, 0, 90) }
+    : { focus: 25, brk: 5, longBrk: 15 };
+}
+function loadPomo() {
+  let p = null; try { p = JSON.parse(localStorage.getItem('ttPomo') || 'null'); } catch (e) { /* storage off */ }
+  p = p || {};
+  $('pFocus').value = p.focus || S.settings.pomodoro; $('pBreak').value = p.brk != null ? p.brk : S.settings.brk; $('pLong').value = p.longBrk != null ? p.longBrk : S.settings.longBrk;
+}
+['pFocus', 'pBreak', 'pLong'].forEach(id => $(id).addEventListener('change', () => { try { localStorage.setItem('ttPomo', JSON.stringify(pomo())); } catch (e) { /* storage off */ } refreshMode(); }));
+$('pReset').onclick = e => { e.preventDefault(); try { localStorage.removeItem('ttPomo'); } catch (x) { /* storage off */ } loadPomo(); refreshMode(); };
+
+// ---------- Mode / start ----------
+function refreshMode() {
+  const m = segVal('mode');
+  $('manualWrap').classList.toggle('hide', m !== 'manual' || changing);
+  $('pomoWrap').classList.toggle('hide', m !== 'pomodoro' || changing);
+  $('mode').parentElement && ($('mode').classList.toggle('hide', changing), $('mode').previousElementSibling.classList.toggle('hide', changing));
+  $('notesWrap').classList.toggle('hide', changing);
+  $('goBtn').textContent = changing ? 'Update running timer' : m === 'manual' ? 'Save time' :
+    (S && S.running ? 'Save current and switch to this' : m === 'pomodoro' ? 'Start ' + pomo().focus + '-min session' : 'Start timer');
+}
+function parseDur(v) {
+  v = String(v).trim().toLowerCase(); let m;
+  if ((m = v.match(/^(\d+):(\d{1,2})$/))) return +m[1] * 60 + +m[2];
+  if ((m = v.match(/^(\d+(?:\.\d+)?)\s*m(in)?$/))) return Math.round(+m[1]);
+  if ((m = v.match(/^(\d+(?:\.\d+)?)\s*h?$/))) return Math.round(+m[1] * 60);
+  if ((m = v.match(/^(\d+)\s*h\s*(\d+)\s*m?$/))) return +m[1] * 60 + +m[2];
+  return 0;
+}
+$('goBtn').onclick = () => {
+  const item = $('item').value;
+  if (!picked) return msg('startMsg', 'Pick a project or opportunity.');
+  if (!item) return msg('startMsg', 'Pick an item.');
+  if (changing) {
+    const p = { job: picked, item: item };
+    if (S.running) { S.running.job = picked; S.running.item = item; }
+    endChange(); showRunning(S.running);
+    return act('update', p).then(r => msg('nowMsg', r.queued ? offlineMsg : 'Updated.', true)).catch(e => { msg('nowMsg', errText(e)); refresh(); });
+  }
+  const m = segVal('mode');
+  if (m === 'manual') {
+    const mins = parseDur($('mDur').value);
+    if (!mins) return msg('startMsg', 'Enter a duration like 1.5, 1:30 or 45m.');
+    const job = picked;
+    return busy($('goBtn'), act('add', { date: $('mDate').value, minutes: mins, start: $('mStart').value, job: job, item: item, notes: $('notes').value }).then(r => {
+      msg('startMsg', r.queued ? 'Saved ' + hm(mins) + ' on this device. It will sync when you\'re back online.' : 'Saved ' + hm(mins) + ' to ' + job.number + '.', true);
+      $('mDur').value = ''; $('mStart').value = ''; $('notes').value = ''; afterSave();
+    }));
+  }
+  start(picked, item, $('notes').value, m);
+};
+const offlineMsg = 'You\'re offline. Saved on this device; it will sync when the connection is back.';
+function start(job, item, notes, mode) {
+  const at = now();
+  const target = mode === 'pomodoro' ? pomo().focus : 0;
+  const prev = S.running;
+  // Show it right away; the server's answer (or the later sync) confirms it.
+  $('notes').value = ''; stopBreak();
+  showRunning({ start: at, job: job, item: item, notes: notes, mode: mode === 'pomodoro' ? 'pomodoro' : 'timer', target: target });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (mode === 'pomodoro' && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  return act('start', { job: job, item: item, notes: notes, mode: mode, minutes: target, startMs: at }).then(r => {
+    if (r.queued) msg('nowMsg', prev ? 'You\'re offline. ' + prev.job.number + ' stopped and the new timer started on this device; both will sync when the connection is back.' : offlineMsg, true);
+    else if (r.res.saved && r.res.saved.minutes) msg('nowMsg', 'Saved ' + hm(r.res.saved.minutes) + ' on ' + r.res.saved.job.number + '.', true);
+    afterSave();
+  }).catch(e => { msg('nowMsg', errText(e)); refresh(); });
+}
+function busy(btn, p) {
+  btn.disabled = true; const t = btn.textContent; btn.textContent = 'Working…';
+  return p.catch(e => msg(btn.id === 'goBtn' ? 'startMsg' : 'nowMsg', errText(e))).finally(() => { btn.disabled = false; btn.textContent = t; refreshMode(); });
+}
+
+// ---------- Actions: sent now, or held on this device until the connection is back ----------
+const QKEY = 'ttQueue';
+let queue = [], flushing = false;
+try { queue = JSON.parse(localStorage.getItem(QKEY) || '[]') || []; } catch (e) { queue = []; }
+function saveQueue() { try { localStorage.setItem(QKEY, JSON.stringify(queue)); } catch (e) { /* storage off: kept in memory only */ } renderPending(); }
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const isNetErr = e => !navigator.onLine || /network|fetch|connect|timed? ?out|offline|unreachable/i.test(errText(e));
+function renderPending() {
+  const n = queue.length;
+  $('pending').classList.toggle('hide', !n);
+  $('pending').textContent = n ? (navigator.onLine ? 'Syncing ' : 'Offline: ') + n + ' change' + (n > 1 ? 's' : '') + ' waiting to sync. Keep this page open if you can.' : '';
+}
+/** Resolves {res} when the server applied it, or {queued:true} when it's held for later. Rejects on a real error. */
+function act(op, p) {
+  const o = { id: newId(), op: op, p: p };
+  const hold = () => { queue.push(o); saveQueue(); return { queued: true }; };
+  if (queue.length || !navigator.onLine) { const r = hold(); flush(); return Promise.resolve(r); }  // keep actions in order
+  return run('otSync', [o]).then(r => {
+    applyServer(r);
+    const res = r.results[0] || {};
+    if (res.error) throw new Error(res.error);
+    return { res: res };
+  }).catch(e => { if (isNetErr(e)) return hold(); throw e; });
+}
+/** Send everything that's waiting, in order. The server ignores any action it already applied. */
+function flush() {
+  if (flushing || !queue.length || !navigator.onLine) { renderPending(); return; }
+  flushing = true; renderPending();
+  const batch = queue.slice();
+  run('otSync', batch).then(r => {
+    const sent = {}; batch.forEach(o => { sent[o.id] = 1; });
+    queue = queue.filter(o => !sent[o.id]); saveQueue();
+    const errs = r.results.filter(x => x.error);
+    if (!queue.length) applyServer(r);
+    msg('nowMsg', errs.length ? 'Back online, but ' + errs.length + ' change' + (errs.length > 1 ? 's' : '') + ' couldn\'t be saved: ' + errs.map(x => x.error).join(' ')
+      : 'Back online. ' + batch.length + ' change' + (batch.length > 1 ? 's' : '') + ' synced.', !errs.length);
+    afterSave();
+  }).catch(() => { /* still offline; try again later */ }).finally(() => { flushing = false; renderPending(); });
+}
+/** Take the server's view of the running timer, unless changes are still waiting to go up. */
+function applyServer(r) {
+  if (!r || queue.length) return;
+  clockOffset = r.now - Date.now(); S.recent = r.recent;
+  const was = S.running, cur = r.running;
+  if (!was !== !cur || (was && cur && (was.start !== cur.start || was.item !== cur.item || was.job.id !== cur.job.id || was.notes !== cur.notes || was.mode !== cur.mode))) showRunning(cur);
+  else renderQuick();
+}
+function refresh() { if (!queue.length && navigator.onLine) run('otState').then(applyServer).catch(() => {}); }
+window.addEventListener('online', () => { renderPending(); flush(); });
+window.addEventListener('offline', renderPending);
+setInterval(flush, 20000);
+function afterSave() { if (!$('v-week').classList.contains('hide')) loadWeek(weekDay); }
+
+// ---------- Running timer ----------
+function showRunning(r) {
+  S.running = r;
+  clearInterval(tick);
+  $('nowCard').classList.toggle('idle', !r);
+  $('idle').classList.toggle('hide', !!r || !!breakEnd);
+  $('running').classList.toggle('hide', !r);
+  renderQuick(); refreshMode();
+  if (!r) { document.title = 'Time Tracker'; return; }
+  beeped = false;
+  $('runJob').innerHTML = jobText(r.job);
+  $('runItem').textContent = r.item;
+  $('runNotes').value = r.notes || '';
+  $('runMode').textContent = r.mode === 'pomodoro' ? 'Pomodoro · ' + r.target + ' min focus' : 'Timer';
+  $('clock').classList.toggle('pomo', r.mode === 'pomodoro');
+  const long = r.mode !== 'pomodoro' && now() - r.start > S.settings.longHours * 3600e3;
+  $('longWarn').classList.toggle('hide', !long);
+  tick = setInterval(draw, 1000); draw();
+}
+function draw() {
+  const r = S.running; if (!r) return;
+  const el = now() - r.start;
+  if (r.mode === 'pomodoro') {
+    const left = r.target * 60000 - el;
+    if (left <= 0) return pomoDone();
+    const s = Math.ceil(left / 1000);
+    $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    document.title = '⏳ ' + $('clock').textContent + ' · ' + r.job.number;
+  } else {
+    const s = Math.floor(el / 1000);
+    $('clock').textContent = Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    document.title = '● ' + hm(s / 60) + ' · ' + r.job.number;
+  }
+}
+$('runNotes').addEventListener('change', () => {
+  if (S.running) S.running.notes = $('runNotes').value;
+  act('update', { notes: $('runNotes').value }).catch(e => msg('nowMsg', errText(e)));
+});
+function stopTimer(extra) {
+  if (!S.running) return;
+  const p = Object.assign({ notes: $('runNotes').value, endMs: now() }, extra || {});
+  showRunning(null);
+  act('stop', p).then(stopped).catch(e => { msg('nowMsg', errText(e)); refresh(); });
+}
+$('stopBtn').onclick = () => stopTimer();
+$('stopAtBtn').onclick = () => { if ($('stopAt').value) stopTimer({ endTime: $('stopAt').value, endMs: 0 }); };
+$('discardBtn').onclick = () => {
+  if (!confirm('Discard this timer? Nothing will be saved.')) return;
+  showRunning(null);
+  act('discard', {}).catch(e => { msg('nowMsg', errText(e)); refresh(); });
+};
+function stopped(r) {
+  const sv = r.res && r.res.saved;
+  msg('nowMsg', r.queued ? offlineMsg : sv && sv.minutes ? 'Saved ' + hm(sv.minutes) + ' on ' + sv.job.number + '.' : (sv && sv.skipped) || 'Stopped.', true);
+  afterSave();
+}
+$('changeBtn').onclick = () => {
+  changing = true; const r = S.running;
+  pickJob(r.job); fillItems(r.item); $('item').value = r.item;
+  $('startTitle').textContent = 'Change the running timer'; $('cancelChange').classList.remove('hide');
+  refreshMode(); $('startCard').scrollIntoView({ behavior: 'smooth' });
+};
+$('cancelChange').onclick = endChange;
+function endChange() { changing = false; $('startTitle').textContent = 'Start something'; $('cancelChange').classList.add('hide'); refreshMode(); }
+
+// ---------- Pomodoro ----------
+function pomoDone() {
+  const r = S.running; clearInterval(tick);
+  if (beeped) return; beeped = true;
+  lastPomo = { job: r.job, item: r.item };
+  const late = now() - r.start - r.target * 60000 > 10 * 60000;  // finished while the page was closed
+  pomoCount++;
+  if (!late) beep();
+  if ('Notification' in window && Notification.permission === 'granted') new Notification('Session done', { body: r.job.number + ' · ' + r.item + '. Time for a break.' });
+  const notes = $('runNotes').value;
+  showRunning(null);
+  act('stop', { notes: notes, endMs: r.start + r.target * 60000 }).then(res => {
+    stopped(res);
+    const p = pomo(), b = pomoCount % 4 === 0 ? p.longBrk : p.brk; if (!late && b > 0) startBreak(b, pomoCount % 4 === 0); afterSave();
+  }).catch(e => msg('nowMsg', errText(e)));
+}
+function startBreak(min, isLong) {
+  breakEnd = Date.now() + min * 60000;
+  $('breakLabel').textContent = (isLong ? 'Long break' : 'Break') + ' · session ' + pomoCount + ' done';
+  $('breakBox').classList.remove('hide'); $('idle').classList.add('hide');
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const left = breakEnd - Date.now();
+    if (left <= 0) { beep(); stopBreak(); msg('nowMsg', 'Break\'s over.', true); return; }
+    const s = Math.ceil(left / 1000);
+    $('breakClock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    document.title = '☕ ' + $('breakClock').textContent;
+  }, 1000);
+}
+function stopBreak() { if (!breakEnd) return; breakEnd = 0; clearInterval(tick); $('breakBox').classList.add('hide'); $('idle').classList.toggle('hide', !!S.running); document.title = 'Time Tracker'; }
+$('skipBreak').onclick = stopBreak;
+$('nextPomo').onclick = () => lastPomo && start(lastPomo.job, lastPomo.item, '', 'pomodoro');
+function beep() {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.35, 0.7].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination);
+      g.gain.setValueAtTime(0.25, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + t + 0.3); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.3); });
+  } catch (e) { /* no audio */ }
+}
+
+// ---------- Tabs ----------
+function showTab(v) {
+  ['track', 'week', 'summary'].forEach(x => $('v-' + x).classList.toggle('hide', x !== v));
+  if (v === 'week') loadWeek(weekDay);
+  if (v === 'summary') loadSummary(sumDay);
+}
+const shift = (day, n) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dayName = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const rangeLabel = (f, t) => new Date(f + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' – ' + new Date(t + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+// ---------- My week ----------
+let weekData = null;
+$('wPrev').onclick = () => loadWeek(shift(weekData.from, -7));
+$('wNext').onclick = () => loadWeek(shift(weekData.from, 7));
+function loadWeek(day) {
+  $('wBody').innerHTML = '<div class="muted" style="margin-top:10px">Loading…</div>';
+  run('otWeek', day || null).then(d => { weekData = d; weekDay = d.from; renderWeek(); }).catch(e => $('wBody').innerHTML = '<div class="msg err">' + esc(errText(e)) + '</div>');
+}
+function renderWeek() {
+  const d = weekData, days = {};
+  d.entries.forEach(e => (days[e.date] = days[e.date] || []).push(e));
+  $('wLabel').textContent = rangeLabel(d.from, d.to);
+  $('wTotal').textContent = hm(d.entries.reduce((m, e) => m + e.minutes, 0)) + ' h';
+  $('wBody').innerHTML = Object.keys(days).sort().map(day =>
+    '<div class="day"><h3><span>' + dayName(day) + '</span><span>' + hm(days[day].reduce((m, e) => m + e.minutes, 0)) + '</span></h3>' +
+    days[day].map(e => '<div class="ent" data-id="' + e.id + '"><div class="h">' + hm(e.minutes) + '</div><div class="d"><div>' + jobText(e.job) + '</div>' +
+      '<div class="muted">' + esc(e.item) + (e.start ? ' · ' + e.start + '–' + e.end : '') + (e.notes ? ' · ' + esc(e.notes) : '') + (e.sent ? ' · sent to D-Tools' : '') + '</div></div>' +
+      (e.sent ? '' : '<div class="a"><button class="btn btn-secondary" data-act="edit">Edit</button><button class="btn btn-danger" data-act="del">Delete</button></div>') + '</div>').join('') + '</div>'
+  ).join('') || '<div class="muted" style="margin-top:12px">No time logged this week.</div>';
+  $('wBody').querySelectorAll('.ent button').forEach(b => b.onclick = () => {
+    const id = b.closest('.ent').dataset.id, e = d.entries.find(x => x.id === id);
+    if (b.dataset.act === 'del') { if (confirm('Delete ' + hm(e.minutes) + ' on ' + e.job.number + '?')) run('otDeleteEntry', id).then(() => loadWeek(d.from)).catch(x => alert(errText(x))); }
+    else editEntry(b.closest('.ent'), e);
+  });
+}
+function editEntry(row, e) {
+  if (row.nextElementSibling && row.nextElementSibling.classList.contains('edit')) return;
+  const f = document.createElement('div'); f.className = 'edit';
+  const opts = S.items.map(i => '<option' + (i.item === e.item ? ' selected' : '') + '>' + esc(i.item) + '</option>').join('') + (S.items.some(i => i.item === e.item) ? '' : '<option selected>' + esc(e.item) + '</option>');
+  f.innerHTML = '<label>Date</label><input type="date" data-k="date" value="' + e.date + '">' +
+    '<label>Duration</label><input type="text" data-k="dur" value="' + hm(e.minutes) + '">' +
+    '<label>Start time (optional)</label><input type="time" data-k="start" value="' + (e.start || '') + '">' +
+    '<label>Item</label><select data-k="item">' + opts + '</select>' +
+    '<label>Notes</label><textarea data-k="notes">' + esc(e.notes) + '</textarea>' +
+    '<div class="row"><button class="btn btn-primary" data-act="save">Save</button><button class="btn btn-secondary" data-act="cancel">Cancel</button></div><div data-k="m"></div>';
+  row.after(f);
+  const k = n => f.querySelector('[data-k="' + n + '"]');
+  f.querySelector('[data-act="cancel"]').onclick = () => f.remove();
+  f.querySelector('[data-act="save"]').onclick = () => {
+    const mins = parseDur(k('dur').value);
+    if (!mins) { k('m').innerHTML = '<div class="msg err">Enter a duration like 1.5, 1:30 or 45m.</div>'; return; }
+    run('otUpdateEntry', { id: e.id, date: k('date').value, minutes: mins, start: k('start').value, item: k('item').value, notes: k('notes').value })
+      .then(() => loadWeek(weekData.from)).catch(x => k('m').innerHTML = '<div class="msg err">' + esc(errText(x)) + '</div>');
+  };
+}
+
+// ---------- Summary (managers) ----------
+let sumData = null;
+$('sPrev').onclick = () => loadSummary(shift(sumData.from, -7));
+$('sNext').onclick = () => loadSummary(shift(sumData.from, 7));
+function loadSummary(day) {
+  $('sBody').innerHTML = '<div class="muted" style="margin-top:10px">Loading…</div>';
+  run('otSummary', day || null).then(d => { sumData = d; sumDay = d.from; renderSummary(); }).catch(e => $('sBody').innerHTML = '<div class="msg err">' + esc(errText(e)) + '</div>');
+}
+function renderSummary() {
+  const d = sumData, people = {};
+  d.entries.forEach(e => { const p = people[e.name] = people[e.name] || { total: 0, opp: 0, rows: {} };
+    p.total += e.minutes; if (e.job.type === 'Opportunity') p.opp += e.minutes;
+    const key = e.job.number + '|' + e.item; const r = p.rows[key] = p.rows[key] || { job: e.job, item: e.item, m: 0 }; r.m += e.minutes; });
+  $('sLabel').textContent = rangeLabel(d.from, d.to);
+  $('sTotal').textContent = hm(d.entries.reduce((m, e) => m + e.minutes, 0)) + ' h';
+  $('sPending').textContent = d.pendingOppMinutes ? 'Opportunity time waiting for a project (all weeks): ' + hm(d.pendingOppMinutes) + ' h' : '';
+  $('sBody').innerHTML = Object.keys(people).sort().map(n => { const p = people[n];
+    const rows = Object.values(p.rows).sort((a, b) => b.m - a.m);
+    return '<details class="sumperson"><summary><span>' + esc(n) + '</span><span>' + hm(p.total) + ' h' + (p.opp ? ' <span class="muted">(' + hm(p.opp) + ' presale)</span>' : '') + '</span></summary>' +
+      '<table><tr><th>Job</th><th>Item</th><th style="text-align:right">Hours</th></tr>' +
+      rows.map(r => '<tr><td>' + jobText(r.job) + '</td><td>' + esc(r.item) + '</td><td style="text-align:right">' + hrs(r.m) + '</td></tr>').join('') + '</table></details>';
+  }).join('') || '<div class="muted" style="margin-top:12px">No time logged this week.</div>';
+}
 </script>
-</body></html>
+</body>
+</html>
