@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html>
+<head>
+<!-- Served from barrettsapps.tech. Source: Service Request Apps Script, ServiceForm.html; keep the two in step. -->
+<meta name="apple-mobile-web-app-title" content="Service">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.png">
+<script>window.GS_APP = 'service';</script>
+<script src="/gs.js"></script>
+
+<base target="_top">
+<meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&display=swap');
+
+:root {
+  /* Brand */
+  --brand-green: #BAD80A;        /* primary brand green */
+  --brand-green-hover: #A6C108;
+  --brand-green-ink: #4F5C00;    /* green for text/links on light backgrounds */
+  --brand-black: #181717;        /* logo black */
+  --on-green: #181717;           /* text on green buttons/badges, always dark */
+
+  /* Surfaces & text (light) */
+  --bg: #F7F7F5;
+  --surface: #FFFFFF;
+  --surface-alt: #EFEFEC;
+  --border: #DDDCD8;
+  --text: #181717;
+  --text-muted: #5C5A5A;
+  --accent-text: var(--brand-green-ink);
+
+  /* Status */
+  --success: #2E7D32;
+  --warning: #B26A00;
+  --danger: #C62828;
+  --info: #1F5FA8;
+
+  /* Type */
+  --font-heading: 'Exo 2', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Shape */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --shadow: 0 1px 3px rgba(24, 23, 23, 0.08), 0 4px 12px rgba(24, 23, 23, 0.06);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121111;
+    --surface: #1E1D1D;
+    --surface-alt: #2A2828;
+    --border: #3A3838;
+    --text: #F2F2F0;
+    --text-muted: #B5B2B2;
+    --accent-text: var(--brand-green);
+    --success: #66BB6A;
+    --warning: #FFB74D;
+    --danger: #EF5350;
+    --info: #64A8F0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121111;
+  --surface: #1E1D1D;
+  --surface-alt: #2A2828;
+  --border: #3A3838;
+  --text: #F2F2F0;
+  --text-muted: #B5B2B2;
+  --accent-text: var(--brand-green);
+  --success: #66BB6A;
+  --warning: #FFB74D;
+  --danger: #EF5350;
+  --info: #64A8F0;
+  color-scheme: dark;
+}
+
+/* Base */
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 600; line-height: 1.2; margin: 0 0 0.5em; }
+a { color: var(--accent-text); }
+
+/* App header: always brand black, inverse logo */
+.app-header { background: var(--brand-black); color: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 3px solid var(--brand-green); }
+.app-header img { height: 32px; width: auto; display: block; }
+.app-header .app-title { font-family: var(--font-heading); font-weight: 600; font-size: 1.1rem; color: #FFFFFF; }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+
+/* Buttons */
+.btn { font: 600 0.95rem var(--font-body); border-radius: var(--radius); padding: 10px 18px; min-height: 44px; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--brand-green); color: var(--on-green); }
+.btn-primary:hover { background: var(--brand-green-hover); }
+.btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--surface-alt); }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--brand-green); outline-offset: 2px; }
+
+/* Forms */
+label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+input, select, textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; min-height: 44px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); border-bottom: 2px solid var(--brand-green); padding: 8px; }
+td { border-bottom: 1px solid var(--border); padding: 8px; }
+
+/* Badge */
+.badge { display: inline-block; background: var(--brand-green); color: var(--on-green); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+
+/* Service Request */
+.app-header .logo-full { display: block; }
+.app-header .logo-mark { display: none; }
+@media (max-width: 600px) {
+  .app-header .logo-full { display: none; }
+  .app-header .logo-mark { display: block; }
+}
+.app-header .who { margin-left: auto; font-size: 0.8rem; color: #CFCDCD; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45vw; }
+main { max-width: 720px; margin: 0 auto; padding: 20px 16px 120px; }
+h1 { font-size: 1.6rem; margin-bottom: 4px; }
+h2.sec { font-size: 1.15rem; margin: 0 0 12px; }
+.lede { color: var(--text-muted); margin: 0 0 20px; }
+.card + .card { margin-top: 16px; }
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+.hint { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+.opt { font-weight: 400; color: var(--text-muted); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .row2, .row3 { grid-template-columns: 1fr; } }
+textarea { min-height: 96px; resize: vertical; }
+[hidden] { display: none !important; }
+
+/* Choice chips (radio groups) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips label { margin: 0; font-weight: 500; font-size: 0.92rem; }
+.chips input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.chips span { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; }
+.chips input:checked + span { background: var(--brand-green); border-color: var(--brand-green); color: var(--on-green); font-weight: 600; }
+.chips input:focus-visible + span { outline: 3px solid var(--brand-green); outline-offset: 2px; }
+.chips.stack { flex-direction: column; align-items: stretch; }
+.chips.stack span { border-radius: var(--radius); }
+.chips .danger:checked + span { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* Client picker */
+.results { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.results:empty { display: none; }
+.results li + li { border-top: 1px solid var(--border); }
+.results button { display: block; width: 100%; text-align: left; background: var(--surface); color: var(--text); border: none; padding: 10px 12px; min-height: 44px; font: inherit; cursor: pointer; }
+.results button:hover, .results button:focus-visible { background: var(--surface-alt); }
+.results .nm { font-weight: 600; }
+.results .sub { color: var(--text-muted); font-size: 0.85rem; }
+.search-state { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; min-height: 1.2em; }
+.chosen { padding: 12px; border-left: 4px solid var(--brand-green); background: var(--surface-alt); border-radius: var(--radius-sm); display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.chosen .nm { font-weight: 600; }
+.chosen .sub { color: var(--text-muted); font-size: 0.9rem; }
+.linkbtn { background: none; border: none; color: var(--accent-text); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; min-height: 44px; padding: 0 4px; white-space: nowrap; }
+.newclient-toggle { margin-top: 8px; }
+
+/* Photos */
+.photos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.photos:empty { display: none; }
+.thumb { position: relative; width: 76px; height: 76px; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); background: var(--surface-alt); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb .state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; color: #fff; background: rgba(24,23,23,0.55); text-align: center; padding: 4px; }
+.thumb.done .state { display: none; }
+.thumb.failed .state { background: rgba(198,40,40,0.75); }
+.thumb .x { position: absolute; top: 2px; right: 2px; width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(24,23,23,0.75); color: #fff; font-size: 16px; line-height: 26px; padding: 0; cursor: pointer; }
+.photo-btn { display: inline-flex; align-items: center; }
+.photo-btn input { display: none; }
+
+.check { display: flex; align-items: center; gap: 10px; font-weight: 400; margin: 0; min-height: 44px; }
+.check input { width: 22px; height: 22px; min-height: 0; flex: none; }
+
+/* Bottom bar */
+.actions { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+.actions-inner { max-width: 720px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+.actions .btn-primary { flex: 1; font-size: 1rem; }
+.btn[disabled] { opacity: 0.6; cursor: wait; }
+
+.msg { padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 16px; display: none; }
+.msg.error { display: block; background: color-mix(in srgb, var(--danger) 12%, var(--surface)); border: 1px solid var(--danger); }
+.msg.warn { display: block; background: color-mix(in srgb, var(--warning) 12%, var(--surface)); border: 1px solid var(--warning); }
+.missing { border-color: var(--danger) !important; }
+.chips.missing span { border-color: var(--danger); }
+
+/* Done */
+.done-card h2 { font-size: 1.4rem; margin-bottom: 6px; }
+.done-card .big { font-family: var(--font-heading); font-size: 2rem; font-weight: 700; margin: 4px 0 10px; }
+.done-card .big a { color: var(--accent-text); }
+.done-card p { margin: 4px 0; color: var(--text-muted); }
+.done-card pre { white-space: pre-wrap; background: var(--surface-alt); padding: 12px; border-radius: var(--radius-sm); font-size: 0.85rem; }
+.result-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.blocked { max-width: 480px; margin: 40px auto; text-align: center; }
+</style>
+<title>Service Request | Barrett's</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<header class="app-header">
+  <img class="logo-full" src="/img/logo-full.png" alt="Barrett's Technology Solutions">
+  <img class="logo-mark" src="/img/logo-mark.png" alt="Barrett's">
+  <span class="app-title">Service Request</span>
+  <span class="who" id="who"></span>
+</header>
+
+
+<main>
+  <div id="formView">
+    <h1>New service request</h1>
+    <p class="lede">Creates a ProVision ticket for Advanced Support.</p>
+    <div id="msg" class="msg" role="alert"></div>
+
+    <!-- Client -->
+    <section class="card" id="clientCard">
+      <h2 class="sec">Client</h2>
+      <div id="pickWrap">
+        <div class="field" style="margin-bottom:0">
+          <label for="clientSearch">Find the client in ProVision</label>
+          <input id="clientSearch" type="search" autocomplete="off" placeholder="Name, business, email, phone or street address">
+          <div class="search-state" id="searchState" aria-live="polite"></div>
+          <ul class="results" id="results"></ul>
+          <button type="button" class="linkbtn newclient-toggle" id="newClientBtn">Not in ProVision? Enter a new client</button>
+        </div>
+      </div>
+
+      <div id="chosenWrap" hidden>
+        <div class="chosen">
+          <div><div class="nm" id="chosenName"></div><div class="sub" id="chosenSub"></div></div>
+          <button type="button" class="linkbtn" id="changeClient">Change</button>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label for="siteSelect">Site</label>
+          <select id="siteSelect"><option value="">Loading sites…</option></select>
+          <div class="hint" id="siteHint"></div>
+        </div>
+      </div>
+
+      <div id="newWrap" hidden>
+        <div class="chosen" style="margin-bottom:14px">
+          <div><div class="nm">New client</div><div class="sub">Gets added to ProVision with the ticket. Needs a phone or email.</div></div>
+          <button type="button" class="linkbtn" id="backToSearch">Search instead</button>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="ncFirst">First name</label><input id="ncFirst" autocomplete="off" maxlength="60"></div>
+          <div class="field"><label for="ncLast">Last name</label><input id="ncLast" autocomplete="off" maxlength="60"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="ncPhone">Phone</label><input id="ncPhone" type="tel" autocomplete="off" maxlength="40"></div>
+          <div class="field"><label for="ncEmail">Email</label><input id="ncEmail" type="email" autocomplete="off" maxlength="120"></div>
+        </div>
+        <div class="field">
+          <label>Best contact method</label>
+          <div class="chips" id="bestContact"></div>
+        </div>
+      </div>
+
+      <div id="addressWrap" hidden>
+        <div class="field"><label for="adLine1">Street address</label><input id="adLine1" autocomplete="off" maxlength="120"></div>
+        <div class="row3">
+          <div class="field"><label for="adCity">City</label><input id="adCity" autocomplete="off" maxlength="80"></div>
+          <div class="field"><label for="adState">State</label><input id="adState" autocomplete="off" maxlength="40" value="IL"></div>
+          <div class="field"><label for="adZip">Zip</label><input id="adZip" autocomplete="off" inputmode="numeric" maxlength="12"></div>
+        </div>
+      </div>
+
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="otherContact"> Someone else is the contact for this visit</label>
+      <div id="contactWrap" hidden style="margin-top:10px">
+        <div class="row2">
+          <div class="field"><label for="ctName">Contact name</label><input id="ctName" maxlength="120"></div>
+          <div class="field"><label for="ctRelation">Relation to client</label><input id="ctRelation" maxlength="80" placeholder="e.g. House manager, builder"></div>
+        </div>
+        <div class="field"><label for="ctPhone">Contact phone</label><input id="ctPhone" type="tel" maxlength="40"></div>
+      </div>
+    </section>
+
+    <!-- Request -->
+    <section class="card">
+      <h2 class="sec">Request</h2>
+      <div class="field">
+        <label>Request type</label>
+        <div class="chips stack" id="requestType"></div>
+      </div>
+      <div class="field" id="projectWrap" hidden>
+        <label for="projectFilter">Project</label>
+        <input id="projectFilter" type="search" placeholder="Search by number, name or client" autocomplete="off" style="margin-bottom:8px">
+        <select id="projectSelect"><option value="">Loading projects…</option></select>
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <div class="chips" id="category"></div>
+      </div>
+      <div class="field" id="urgencyWrap">
+        <label>Is this issue urgent?</label>
+        <div class="chips stack" id="urgency"></div>
+      </div>
+      <div class="field">
+        <label for="description">Description of problem or installation</label>
+        <textarea id="description" maxlength="5000" placeholder="What's wrong, in the client's words if you have them"></textarea>
+      </div>
+      <div class="field">
+        <label>Is this a recurring issue?</label>
+        <div class="chips" id="recurring"></div>
+      </div>
+      <div class="field">
+        <label for="troubleshooting">Troubleshooting steps or actions taken <span class="opt">(optional)</span></label>
+        <textarea id="troubleshooting" maxlength="5000" placeholder="What's been tried so far"></textarea>
+      </div>
+      <div class="field">
+        <label>Photos <span class="opt">(optional)</span></label>
+        <div class="photos" id="photos"></div>
+        <label class="btn btn-secondary photo-btn">Add photos<input type="file" id="photoInput" accept="image/*" multiple></label>
+      </div>
+      <div class="field">
+        <label for="notes">Notes <span class="opt">(optional)</span></label>
+        <textarea id="notes" maxlength="5000" placeholder="Access, gate codes, scheduling notes"></textarea>
+      </div>
+    </section>
+
+    <!-- Billing -->
+    <section class="card">
+      <h2 class="sec">Billing</h2>
+      <label class="check"><input type="checkbox" id="docOnly"> Documentation only, no visit needed</label>
+      <div class="field" id="timeWrap" hidden style="margin-top:10px">
+        <label for="timeSpent">Time spent (hours)</label>
+        <input id="timeSpent" type="number" inputmode="decimal" min="0.25" max="40" step="0.25" placeholder="e.g. 0.5">
+        <div class="hint">Time already spent on this, so it gets billed. Quarter hours.</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="doneView" hidden>
+    <section class="card done-card">
+      <h2 id="doneTitle">Ticket created</h2>
+      <div class="big" id="doneTicket"></div>
+      <p id="doneClient"></p>
+      <p id="doneClientNote"></p>
+      <p id="doneSite"></p>
+      <pre id="donePreview" hidden></pre>
+      <div class="result-actions">
+        <button type="button" class="btn btn-primary" id="anotherBtn">New service request</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="actions" id="actions">
+  <div class="actions-inner">
+    <button type="button" class="btn btn-primary" id="submitBtn">Create ticket</button>
+  </div>
+</div>
+
+<script>
+// Options and the signed-in email come from the script (serviceInit), then the form starts.
+var OPTS = null;
+google.script.run
+  .withSuccessHandler(function (init) { OPTS = init.options; document.getElementById('who').textContent = init.email; startApp(); })
+  .withFailureHandler(function (err) { var m = document.getElementById('msg'); m.textContent = err.message || String(err); m.className = 'msg error'; })
+  .serviceInit();
+function startApp() {
+  var $ = function (id) { return document.getElementById(id); };
+  var token = newToken();
+  var client = null;      // { id, name, email, phone, sites }
+  var mode = 'search';    // search | picked | new
+  var projects = null;
+  var photos = [];
+
+  function newToken() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+  function showMsg(text, kind) {
+    var m = $('msg');
+    m.textContent = text || '';
+    m.className = 'msg' + (text ? ' ' + (kind || 'error') : '');
+    if (text) m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* Choice chips */
+  function chips(id, list, opts) {
+    var box = $(id);
+    list.forEach(function (v, i) {
+      var lab = document.createElement('label');
+      var inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = id; inp.value = v;
+      if (opts && opts.danger && opts.danger(v)) inp.className = 'danger';
+      var sp = el('span', null, v);
+      lab.appendChild(inp); lab.appendChild(sp); box.appendChild(lab);
+      inp.addEventListener('change', function () { box.classList.remove('missing'); if (opts && opts.onChange) opts.onChange(v); });
+    });
+  }
+  function val(id) { var c = document.querySelector('input[name="' + id + '"]:checked'); return c ? c.value : ''; }
+  function setVal(id, v) { var c = document.querySelector('input[name="' + id + '"][value="' + v.replace(/"/g, '\\"') + '"]'); if (c) { c.checked = true; c.dispatchEvent(new Event('change')); } }
+
+  chips('bestContact', OPTS.contactMethods);
+  chips('requestType', OPTS.requestTypes, { onChange: function (v) { $('projectWrap').hidden = v !== 'Active Project'; if (v === 'Active Project') loadProjects(); } });
+  chips('category', OPTS.categories);
+  chips('urgency', OPTS.urgency, { danger: function (v) { return /^yes/i.test(v); } });
+  chips('recurring', OPTS.recurring);
+  setVal('category', 'Service');
+  $('docOnly').addEventListener('change', function () {
+    $('timeWrap').hidden = !this.checked;
+    $('urgencyWrap').hidden = this.checked;
+    if (this.checked) $('timeSpent').focus();
+  });
+
+  /* Client search */
+  var timer = null, seq = 0;
+  $('clientSearch').addEventListener('input', function () {
+    clearTimeout(timer);
+    var q = this.value.trim();
+    $('results').innerHTML = '';
+    if (q.length < 3) { $('searchState').textContent = q ? 'Keep typing…' : ''; return; }
+    $('searchState').textContent = 'Searching…';
+    timer = setTimeout(function () { search(q); }, 450);
+  });
+  function search(q) {
+    var mine = ++seq;
+    google.script.run
+      .withSuccessHandler(function (list) {
+        if (mine !== seq) return;
+        renderResults(list || [], q);
+      })
+      .withFailureHandler(function (err) {
+        if (mine !== seq) return;
+        $('searchState').textContent = 'Search failed: ' + err.message;
+      })
+      .searchServiceClients(q);
+  }
+  function renderResults(list, q) {
+    var ul = $('results');
+    ul.innerHTML = '';
+    $('searchState').textContent = list.length ? list.length + (list.length === 1 ? ' match' : ' matches') : 'No ProVision clients match “' + q + '”.';
+    list.forEach(function (c) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.appendChild(el('div', 'nm', c.business && c.business !== c.name ? c.business + ' – ' + c.name : c.name));
+      var sub = [c.email, c.phone].filter(Boolean).join('  ·  ');
+      if (c.sites && c.sites.length) sub = [c.sites[0].label, sub].filter(Boolean).join('  ·  ');
+      if (sub) b.appendChild(el('div', 'sub', sub));
+      b.addEventListener('click', function () { pickClient(c); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function pickClient(c) {
+    client = c; mode = 'picked';
+    $('pickWrap').hidden = true; $('newWrap').hidden = true; $('chosenWrap').hidden = false;
+    $('clientCard').classList.remove('missing');
+    $('chosenName').textContent = c.business && c.business !== c.name ? c.business + ' – ' + c.name : c.name;
+    $('chosenSub').textContent = [c.email, c.phone].filter(Boolean).join('  ·  ') || 'Loading contact info…';
+    loadSites(c);
+  }
+  function loadSites(c) {
+    var sel = $('siteSelect');
+    sel.innerHTML = '<option value="">Loading sites…</option>';
+    $('siteHint').textContent = '';
+    $('addressWrap').hidden = true;
+    var fill = function (sites) {
+      if (client !== c) return;
+      c.sites = sites;
+      sel.innerHTML = '';
+      if (sites.length !== 1) sel.appendChild(new Option(sites.length ? 'Choose a site (' + sites.length + ')' : 'No sites on file', ''));
+      sites.forEach(function (s) { sel.appendChild(new Option(s.label, s.id)); });
+      sel.appendChild(new Option('Different address…', '__other'));
+      if (sites.length === 1) sel.value = sites[0].id;
+      onSite();
+    };
+    google.script.run
+      .withSuccessHandler(function (r) {
+        r = r || {};
+        if (client === c) {
+          c.email = r.email || c.email; c.phone = r.phone || c.phone;
+          $('chosenSub').textContent = [c.email, c.phone].filter(Boolean).join('  ·  ') || 'No email or phone in ProVision';
+        }
+        fill(r.sites || []);
+      })
+      .withFailureHandler(function () { fill([]); $('siteHint').textContent = 'Couldn’t load sites. Pick a different address or leave it for Advanced Support.'; })
+      .getServiceClientSites({ id: c.id, name: c.name, email: c.email, phone: c.phone, sites: c.sites || [] });
+  }
+  function onSite() {
+    var v = $('siteSelect').value;
+    $('addressWrap').hidden = v !== '__other';
+    $('siteHint').textContent = v === '' && client && client.sites && client.sites.length > 1 ? 'Pick the site, or leave it and Advanced Support will link it.' : '';
+  }
+  $('siteSelect').addEventListener('change', onSite);
+  $('changeClient').addEventListener('click', backToSearch);
+  $('backToSearch').addEventListener('click', backToSearch);
+  function backToSearch() {
+    client = null; mode = 'search';
+    $('chosenWrap').hidden = true; $('newWrap').hidden = true; $('addressWrap').hidden = true; $('pickWrap').hidden = false;
+    $('clientSearch').focus();
+  }
+  $('newClientBtn').addEventListener('click', function () {
+    client = null; mode = 'new';
+    $('pickWrap').hidden = true; $('chosenWrap').hidden = true; $('newWrap').hidden = false; $('addressWrap').hidden = false;
+    var q = $('clientSearch').value.trim();
+    if (q && !/[@\d]/.test(q) && !$('ncFirst').value) {
+      var parts = q.split(/\s+/);
+      $('ncFirst').value = parts.shift() || '';
+      $('ncLast').value = parts.join(' ');
+    }
+    $('ncFirst').focus();
+  });
+
+  $('otherContact').addEventListener('change', function () { $('contactWrap').hidden = !this.checked; });
+
+  /* Projects (Active Project) */
+  function plabel(p) { return [p.number, p.name].filter(Boolean).join(' – ') + (p.client && p.client !== p.name ? ' (' + p.client + ')' : ''); }
+  function loadProjects() {
+    if (projects) return;
+    projects = [];
+    google.script.run
+      .withSuccessHandler(function (list) {
+        projects = list || [];
+        if (client && !$('projectFilter').value) $('projectFilter').value = client.name.split(' ').slice(-1)[0];
+        renderProjects();
+      })
+      .withFailureHandler(function (err) { $('projectSelect').innerHTML = '<option value="">Projects didn’t load</option>'; showMsg('Couldn’t load D-Tools projects: ' + err.message); projects = null; })
+      .getServiceProjects();
+  }
+  function renderProjects() {
+    var q = $('projectFilter').value.trim().toLowerCase();
+    var sel = $('projectSelect'), keep = sel.value;
+    var list = (projects || []).filter(function (p) { return !q || plabel(p).toLowerCase().indexOf(q) > -1; });
+    sel.innerHTML = '';
+    sel.appendChild(new Option(list.length ? 'Choose a project (' + list.length + ')' : 'No projects match', ''));
+    list.forEach(function (p) { var o = new Option(plabel(p), p.id); if (p.id === keep) o.selected = true; sel.appendChild(o); });
+    if (list.length === 1 && q) sel.value = list[0].id;
+  }
+  $('projectFilter').addEventListener('input', renderProjects);
+
+  /* Photos */
+  $('photoInput').addEventListener('change', function (e) {
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    var room = OPTS.maxPhotos - photos.length;
+    if (files.length > room) showMsg('Up to ' + OPTS.maxPhotos + ' photos. Extra photos were skipped.', 'warn');
+    files.slice(0, Math.max(room, 0)).forEach(addPhoto);
+  });
+  function addPhoto(file) {
+    var p = { id: null, status: 'uploading' };
+    photos.push(p);
+    var t = el('div', 'thumb');
+    t.innerHTML = '<img alt=""><span class="state">Uploading…</span><button type="button" class="x" aria-label="Remove photo">×</button>';
+    t.querySelector('img').src = URL.createObjectURL(file);
+    t.querySelector('.x').addEventListener('click', function () { photos.splice(photos.indexOf(p), 1); t.remove(); });
+    $('photos').appendChild(t);
+    shrink(file).then(function (out) {
+      google.script.run
+        .withSuccessHandler(function (r) { p.id = r.id; p.status = 'done'; t.className = 'thumb done'; })
+        .withFailureHandler(function (err) { p.status = 'failed'; t.className = 'thumb failed'; t.querySelector('.state').textContent = 'Failed'; showMsg('A photo didn’t upload: ' + err.message + ' Remove it and try again.'); })
+        .uploadServicePhoto(out);
+    }).catch(function () { p.status = 'failed'; t.className = 'thumb failed'; t.querySelector('.state').textContent = 'Can’t read'; });
+  }
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve({ name: (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.82).split(',')[1] });
+      };
+      img.onerror = function () {
+        if (file.size > 9 * 1024 * 1024) { reject(new Error('unreadable')); return; }
+        var r = new FileReader();
+        r.onload = function () { resolve({ name: file.name || 'photo', mimeType: file.type || 'image/jpeg', base64: String(r.result).split(',')[1] }); };
+        r.onerror = reject; r.readAsDataURL(file);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  /* Submit */
+  function collect() {
+    var errs = [], mark = [];
+    var site = $('siteSelect').value;
+    var useAddress = mode === 'new' || site === '__other';
+    var req = {
+      token: token,
+      client: mode === 'picked' && client ? { id: client.id, name: client.name, business: client.business || '', email: client.email, phone: client.phone } : null,
+      newClient: mode === 'new' ? { first: $('ncFirst').value.trim(), last: $('ncLast').value.trim(), email: $('ncEmail').value.trim(), phone: $('ncPhone').value.trim() } : null,
+      siteId: mode === 'picked' && site && site !== '__other' ? site : '',
+      siteLabel: mode === 'picked' && site && site !== '__other' ? $('siteSelect').selectedOptions[0].text : '',
+      address: useAddress ? { line1: $('adLine1').value.trim(), city: $('adCity').value.trim(), state: $('adState').value.trim(), zip: $('adZip').value.trim() } : {},
+      bestContact: mode === 'new' ? val('bestContact') : '',
+      contact: $('otherContact').checked ? { name: $('ctName').value.trim(), relation: $('ctRelation').value.trim(), phone: $('ctPhone').value.trim() } : {},
+      requestType: val('requestType'),
+      projectId: val('requestType') === 'Active Project' ? $('projectSelect').value : '',
+      projectLabel: val('requestType') === 'Active Project' && $('projectSelect').value ? $('projectSelect').selectedOptions[0].text : '',
+      category: val('category'),
+      urgency: val('urgency'),
+      recurring: val('recurring'),
+      description: $('description').value.trim(),
+      troubleshooting: $('troubleshooting').value.trim(),
+      notes: $('notes').value.trim(),
+      documentationOnly: $('docOnly').checked,
+      timeSpent: $('docOnly').checked ? Number($('timeSpent').value) : 0,
+      photos: photos.filter(function (p) { return p.status === 'done'; }).map(function (p) { return p.id; })
+    };
+    if (mode === 'search') { errs.push('pick the client, or enter a new one'); mark.push($('clientSearch')); }
+    if (mode === 'new') {
+      if (!req.newClient.first) mark.push($('ncFirst'));
+      if (!req.newClient.last) mark.push($('ncLast'));
+      if (!req.newClient.first || !req.newClient.last) errs.push('the new client’s first and last name');
+      if (!req.newClient.phone && !req.newClient.email) { errs.push('a phone or email for the new client'); mark.push($('ncPhone'), $('ncEmail')); }
+    }
+    if (!req.requestType) { errs.push('request type'); mark.push($('requestType')); }
+    if (req.requestType === 'Active Project' && !req.projectId) { errs.push('the project'); mark.push($('projectSelect')); }
+    if (!req.category) { errs.push('category'); mark.push($('category')); }
+    if (!req.urgency && !req.documentationOnly) { errs.push('whether it’s urgent'); mark.push($('urgency')); }
+    if (!req.description) { errs.push('a description'); mark.push($('description')); }
+    if (req.documentationOnly && !(req.timeSpent > 0 && req.timeSpent <= 40)) { errs.push('time spent (hours)'); mark.push($('timeSpent')); }
+    if (photos.some(function (p) { return p.status === 'uploading'; })) errs.push('a moment for photos to finish uploading');
+    document.querySelectorAll('.missing').forEach(function (n) { n.classList.remove('missing'); });
+    mark.forEach(function (n) { n.classList.add('missing'); });
+    return { req: req, errs: errs };
+  }
+  document.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('missing'); });
+
+  $('submitBtn').addEventListener('click', function () {
+    var c = collect();
+    if (c.errs.length) { showMsg('Still need: ' + c.errs.join(', ') + '.'); return; }
+    showMsg('');
+    var btn = this;
+    btn.disabled = true; btn.textContent = 'Creating ticket…';
+    google.script.run
+      .withSuccessHandler(showDone)
+      .withFailureHandler(function (err) { btn.disabled = false; btn.textContent = 'Create ticket'; showMsg(err.message); })
+      .submitServiceRequest(c.req);
+  });
+
+  function showDone(r) {
+    $('doneTitle').textContent = r.dryRun ? 'Test run: no ticket created' : (r.urgent ? 'Urgent ticket created' : 'Ticket created');
+    var big = $('doneTicket'); big.innerHTML = '';
+    if (r.url) { var a = el('a', null, r.ticket); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; big.appendChild(a); }
+    else big.textContent = r.ticket;
+    $('doneClient').textContent = 'Client: ' + r.client + '  ·  Assigned to Advanced Support';
+    $('doneClientNote').textContent = r.clientNote || '';
+    $('doneSite').textContent = r.site || '';
+    $('donePreview').hidden = !r.preview; $('donePreview').textContent = r.preview || '';
+    $('formView').hidden = true; $('actions').hidden = true; $('doneView').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  $('anotherBtn').addEventListener('click', function () {
+    document.querySelectorAll('#formView input:not([type=radio]):not([type=checkbox]), #formView textarea').forEach(function (n) { n.value = n.id === 'adState' ? 'IL' : ''; });
+    document.querySelectorAll('#formView input[type=radio], #formView input[type=checkbox]').forEach(function (n) { n.checked = false; });
+    setVal('category', 'Service');
+    $('projectWrap').hidden = true; $('contactWrap').hidden = true; $('timeWrap').hidden = true; $('urgencyWrap').hidden = false;
+    photos = []; $('photos').innerHTML = ''; $('results').innerHTML = ''; $('searchState').textContent = '';
+    token = newToken();
+    backToSearch();
+    var btn = $('submitBtn'); btn.disabled = false; btn.textContent = 'Create ticket';
+    $('doneView').hidden = true; $('formView').hidden = false; $('actions').hidden = false;
+    window.scrollTo(0, 0);
+  });
+}
+</script>
+</body>
+</html>

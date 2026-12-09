@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html>
+<head>
+<!-- Served from barrettsapps.tech. Source: D-Tools Automation Apps Script, IntakeAppPage.html; keep the two in step. -->
+<meta name="apple-mobile-web-app-title" content="Intake">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.png">
+<script>window.GS_APP = 'intake';</script>
+<script src="/gs.js"></script>
+
+<base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Barrett's Technology Solutions – web app brand tokens
+   Paste into the <style> block of every app. Light and dark themes included. */
+
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&display=swap');
+
+:root {
+  /* Brand */
+  --brand-green: #BAD80A;        /* primary brand green */
+  --brand-green-hover: #A6C108;
+  --brand-green-ink: #4F5C00;    /* green for text/links on light backgrounds */
+  --brand-black: #181717;        /* logo black */
+  --on-green: #181717;           /* text on green buttons/badges, always dark */
+
+  /* Surfaces & text (light) */
+  --bg: #F7F7F5;
+  --surface: #FFFFFF;
+  --surface-alt: #EFEFEC;
+  --border: #DDDCD8;
+  --text: #181717;
+  --text-muted: #5C5A5A;
+  --accent-text: var(--brand-green-ink);
+
+  /* Status */
+  --success: #2E7D32;
+  --warning: #B26A00;
+  --danger: #C62828;
+  --info: #1F5FA8;
+
+  /* Type */
+  --font-heading: 'Exo 2', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Shape */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --shadow: 0 1px 3px rgba(24, 23, 23, 0.08), 0 4px 12px rgba(24, 23, 23, 0.06);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121111;
+    --surface: #1E1D1D;
+    --surface-alt: #2A2828;
+    --border: #3A3838;
+    --text: #F2F2F0;
+    --text-muted: #B5B2B2;
+    --accent-text: var(--brand-green);
+    --success: #66BB6A;
+    --warning: #FFB74D;
+    --danger: #EF5350;
+    --info: #64A8F0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121111;
+  --surface: #1E1D1D;
+  --surface-alt: #2A2828;
+  --border: #3A3838;
+  --text: #F2F2F0;
+  --text-muted: #B5B2B2;
+  --accent-text: var(--brand-green);
+  --success: #66BB6A;
+  --warning: #FFB74D;
+  --danger: #EF5350;
+  --info: #64A8F0;
+  color-scheme: dark;
+}
+
+/* Base */
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 600; line-height: 1.2; margin: 0 0 0.5em; }
+a { color: var(--accent-text); }
+
+/* App header: always brand black, inverse logo */
+.app-header { background: var(--brand-black); color: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 3px solid var(--brand-green); }
+.app-header img { height: 32px; width: auto; display: block; }
+.app-header .app-title { font-family: var(--font-heading); font-weight: 600; font-size: 1.1rem; color: #FFFFFF; }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+
+/* Buttons */
+.btn { font: 600 0.95rem var(--font-body); border-radius: var(--radius); padding: 10px 18px; min-height: 44px; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--brand-green); color: var(--on-green); }
+.btn-primary:hover { background: var(--brand-green-hover); }
+.btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--surface-alt); }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--brand-green); outline-offset: 2px; }
+
+/* Forms */
+label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+input, select, textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; min-height: 44px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); border-bottom: 2px solid var(--brand-green); padding: 8px; }
+td { border-bottom: 1px solid var(--border); padding: 8px; }
+
+/* Badge */
+.badge { display: inline-block; background: var(--brand-green); color: var(--on-green); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+
+body{margin:0}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{margin-bottom:16px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=search],textarea,select{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}
+textarea{min-height:90px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 40%;min-height:44px;border-radius:8px;border:1px solid var(--border,#ccc);background:var(--surface,#fff);color:inherit;font-size:15px;cursor:pointer}
+.seg button.on{background:#BAD80A;color:#181717;border-color:#181717;font-weight:700}
+.hint{color:var(--muted,#5C5A5A);font-size:14px;margin-top:4px}
+.results button{display:block;width:100%;text-align:left;padding:10px;min-height:44px;border:0;border-bottom:1px solid var(--border,#e5e5e5);background:none;color:inherit;font-size:15px;cursor:pointer}
+.people{font-size:14px;color:var(--muted,#5C5A5A)}
+.hide{display:none}
+.cos label{display:flex;align-items:center;gap:10px;font-weight:400;margin:0;padding:10px 4px;min-height:44px;border-bottom:1px solid var(--border,#e5e5e5)}
+.cos input{width:22px;height:22px}
+.msg{padding:12px;border-radius:8px;margin-top:12px}
+.msg.ok{background:#eef6c8;color:#181717}
+.msg.err{background:#fde2e2;color:#7a1010}
+.change{border:1px solid var(--border,#ddd);border-radius:8px;padding:12px;margin:14px 0;background:var(--surface-alt,#f5f5f2)}
+.chead{display:flex;justify-content:space-between;align-items:center}
+.chead b{font-family:var(--font-heading);font-size:1.05rem}
+.chead .rm{min-height:36px;padding:6px 12px}
+#addChange{width:100%;margin-top:4px}
+#submit{width:100%;min-height:52px;font-size:17px;margin-top:18px}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0}
+.facts dt{color:var(--text-muted);font-size:14px}
+.facts dd{margin:0}
+.kind{display:inline-block;font-size:12px;padding:1px 6px;border-radius:999px;background:var(--surface-alt);color:var(--text-muted);margin-left:6px}
+.items{max-height:320px;overflow:auto;border:1px solid var(--border);border-radius:8px;margin-top:10px}
+.items label,.cos label{display:flex;align-items:center;gap:10px;font-weight:400;margin:0;padding:8px 10px;min-height:40px;border-bottom:1px solid var(--border)}
+.items input{width:22px;height:22px;min-height:0;flex:none}
+.items label > span{flex:1}
+.trade{display:flex;align-items:center;gap:10px;margin:6px 0}
+.trade span{flex:0 0 120px}
+#contacts hr{border:0;border-top:1px solid var(--border);margin:6px 0}
+#submit{width:100%;min-height:52px;font-size:17px;margin-top:18px}
+</style>
+<title>Project Intake</title>
+</head>
+<body>
+<header class="app-header"><img src="data:image/png;base64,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" alt="Barrett's" style="height:36px;vertical-align:middle"> <span style="margin-left:10px;font-family:'Exo 2',sans-serif;font-weight:600">Project Intake</span></header>
+<main>
+  <div class="card">
+    <label>Intake type</label>
+    <div class="seg" id="type">
+      <button data-v="presale">Presale Review</button>
+      <button data-v="proposal">New Proposal</button>
+      <button data-v="retainer">Design Retainer</button>
+      <button data-v="takeover">Takeover</button>
+      <button data-v="small">Small Project</button>
+      <button data-v="pm">PM Project</button>
+      <button data-v="retail">Retail Sale</button>
+    </div>
+
+    <div id="pickA" class="hide">
+      <label for="qA" id="pickALabel">Opportunity</label>
+      <input id="qA" type="search" placeholder="Search by number, name or client" autocomplete="off">
+      <div class="results" id="resA"></div>
+      <div class="hint" id="pickAHint"></div>
+    </div>
+    <div id="pickB" class="hide">
+      <label for="qB">Opportunity you'll be quoting</label>
+      <input id="qB" type="search" placeholder="Search by number, name or client" autocomplete="off">
+      <div class="results" id="resB"></div>
+      <div class="hint">The opportunity for the actual system, not the agreement.</div>
+      <div id="quotesBWrap" class="hide">
+        <label>Which quote?</label>
+        <div class="hint">The active quote is ticked. Pick an alternate instead, or more than one.</div>
+        <div id="quotesB" class="items"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hide" id="factsCard">
+    <h3 id="factsTitle"></h3>
+    <dl class="facts" id="facts"></dl>
+    <div id="quotesAWrap" class="hide">
+      <label>Which quote is this for?</label>
+      <div class="hint">The active quote is ticked. Pick an alternate instead, or more than one.</div>
+      <div id="quotesA" class="items"></div>
+    </div>
+    <div id="payBox" class="hide"></div>
+    <div id="relProjWrap" class="hide">
+      <label>This client has other active projects</label>
+      <div class="hint">If this work belongs on one of them, combine it there as a change order instead of running a separate project.</div>
+      <div id="relProj" class="items"></div>
+    </div>
+    <div id="relOppWrap" class="hide">
+      <label id="relOppLabel">Other open opportunities for this client</label>
+      <div class="hint" id="relOppHint"></div>
+      <div id="relOpp" class="items"></div>
+    </div>
+    <label>Contacts in D-Tools Cloud</label>
+    <div id="contacts" class="people"></div>
+    <label>Are the contacts complete and correct?</label>
+    <div class="hint">Client, plus any builder, designer or contractor under Additional Contacts.</div>
+    <div class="seg" id="contactsOk"><button data-v="yes" class="on">Yes</button><button data-v="no">No</button></div>
+    <div id="contactsFixWrap" class="hide"><label for="contactsFix">What's missing or wrong?</label><textarea id="contactsFix"></textarea></div>
+  </div>
+
+  <div class="card hide" id="form">
+    <!-- Presale Review -->
+    <div data-t="presale">
+      <label for="presentDate">Approximately when will the proposal be presented?</label>
+      <input type="date" id="presentDate"><div class="hint">Allow 2 business days for the review.</div>
+      <label for="targetBudget">Target budget</label>
+      <input type="text" id="targetBudget" inputmode="decimal" placeholder="Leave blank if none">
+      <div class="hint" id="budgetHint"></div>
+      <label>Are all photos, drawings and notes in the presale folder?</label>
+      <div class="seg" id="presaleFiles"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+      <label for="attention">Specific areas that need attention</label><textarea id="attention" placeholder="If any"></textarea>
+      <label for="maybe">Anything not in the proposal yet that may be added</label><textarea id="maybe" placeholder="If any"></textarea>
+      <label>Is a site survey needed?</label>
+      <div class="seg" id="survey"><button data-v="yes">Yes</button><button data-v="no" class="on">No</button></div>
+      <div id="surveyWrap" class="hide">
+        <label>Has a time been set?</label>
+        <div class="seg" id="surveySet"><button data-v="yes">Yes</button><button data-v="no" class="on">No</button></div>
+        <div id="surveyWhenWrap" class="hide"><label for="surveyWhen">Site survey date and time</label><input type="datetime-local" id="surveyWhen"></div>
+        <div id="surveyBestWrap"><label for="surveyBest">Best dates or times for the client or salesperson</label><textarea id="surveyBest"></textarea></div>
+        <label>Will the salesperson be on site?</label>
+        <div class="seg" id="surveySales"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+        <label for="surveyItems">What needs to be looked at on site?</label><textarea id="surveyItems"></textarea>
+      </div>
+    </div>
+
+    <!-- New Proposal -->
+    <div data-t="proposal">
+      <label for="neededBy">Date the proposal is needed by</label>
+      <input type="date" id="neededBy"><div class="hint">Normal turnaround is 1 week.</div>
+      <label>Is the presale folder created with drawings and photos, and the proposal builder filled out?</label>
+      <div class="seg" id="proposalFolder"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+    </div>
+
+    <!-- Design Retainer / Takeover -->
+    <div data-t="retainer takeover">
+      <label>Does a payment request need to go to the client?</label>
+      <div class="hint" id="payHint"></div>
+      <div class="seg" id="payReq"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+      <div id="payWrap" class="hide">
+        <label>Payment type</label>
+        <div class="seg" id="payType"><button data-v="Credit Card">Credit Card</button><button data-v="Check">Check</button><button data-v="ACH">ACH</button><button data-v="Bank Draft">Bank Draft</button></div>
+        <div id="ccWrap" class="hide">
+          <label>Has the 2.9% credit card fee (on amounts over $3K) been communicated to the client?</label>
+          <div class="seg" id="ccFee"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Small Project / PM Project -->
+    <div data-t="small pm">
+      <label>Fixed bid or estimate + overage?</label>
+      <div class="seg" id="contract"><button data-v="Fixed Bid">Fixed bid</button><button data-v="Estimate + Overage">Estimate + overage</button></div>
+      <label>Are all items final selections?</label>
+      <div class="seg" id="final"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+      <div id="nonFinalWrap" class="hide"><label for="nonFinal">Which items aren't final?</label><textarea id="nonFinal"></textarea></div>
+      <label>Any floor model or clearance items?</label>
+      <div class="seg" id="floor"><button data-v="yes">Yes</button><button data-v="no" class="on">No</button></div>
+      <div id="floorWrap" class="hide">
+        <div class="hint">Pick them so the warehouse can set them aside.</div>
+        <div id="floorItems" class="items"></div>
+        <label for="floorNote">Other floor model or clearance items</label><input type="text" id="floorNote" placeholder="Anything not listed above">
+      </div>
+      <label>Are photos, plans or other files uploaded to D-Tools Cloud or sent to engineering?</label>
+      <div class="seg" id="files"><button data-v="yes">Yes</button><button data-v="no">No</button><button data-v="none">None to send</button></div>
+      <label>Who is the security contractor?</label>
+      <div class="seg" id="security"><button data-v="Inner Security">Inner Security</button><button data-v="3rd Party">3rd party</button><button data-v="No security system">No security system</button></div>
+
+      <label>Does this project include shades?</label>
+      <div class="hint" id="shadeHint"></div>
+      <div class="seg" id="shades"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+      <div id="shadeWrap" class="hide">
+        <label>Shade brand</label>
+        <div class="seg" id="shadeBrand"><button data-v="Lutron">Lutron</button><button data-v="Crestron">Crestron</button><button data-v="Draper">Draper</button></div>
+        <label for="shadeQuote">Shade quote or estimate number</label><input type="text" id="shadeQuote" placeholder="If there is one">
+        <label>Are the measurements final?</label>
+        <div class="seg" id="shadeMeas"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+        <label>Are the fabric choices final?</label>
+        <div class="seg" id="shadeFab"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+        <label for="shadeNotes">Shade notes</label><textarea id="shadeNotes"></textarea>
+      </div>
+
+      <label>Any manufacturer trade-in, upgrade program or special pricing?</label>
+      <div class="seg" id="special"><button data-v="yes">Yes</button><button data-v="no" class="on">No</button></div>
+      <div id="specialWrap" class="hide"><label for="specialNote">Which program or pricing?</label><textarea id="specialNote"></textarea></div>
+
+      <label>3rd party contractor needs</label>
+      <div id="trades" class="trades"></div>
+
+      <label for="scheduling">Scheduling expectations</label><textarea id="scheduling" placeholder="Deadlines or milestones, if any"></textarea>
+      <label for="pending">Pending decisions or possible changes</label><textarea id="pending" placeholder="If any"></textarea>
+    </div>
+
+    <!-- Retail Sale -->
+    <div data-t="retail">
+      <div class="msg" style="background:var(--surface-alt);margin-top:0"><b>All items on the D-Tools project must be final selections.</b></div>
+      <label>Sale type</label>
+      <div class="seg" id="saleType"><button data-v="Client pickup at Lombard">Client pickup at Lombard</button><button data-v="Drop off at client home">Drop off at client home</button><button data-v="Drop ship from vendor">Drop ship from vendor</button><button data-v="Ship via shipping carrier">Ship via carrier</button></div>
+      <div id="shipWrap" class="hide">
+        <label>Shipping type</label>
+        <div class="seg" id="shipType"><button data-v="Domestic" class="on">Domestic</button><button data-v="International">International</button></div>
+        <label>Shipping carrier</label>
+        <div class="seg" id="carrier"><button data-v="Warehouse/purchasing to coordinate" class="on">Warehouse/purchasing to coordinate</button><button data-v="Client requested shipping company">Client's shipping company</button></div>
+        <div id="carrierWrap" class="hide">
+          <label for="shipCo">Shipping company</label><input type="text" id="shipCo">
+          <label for="shipContact">Shipping company phone, email or website</label><input type="text" id="shipContact">
+        </div>
+      </div>
+      <div id="shipToWrap" class="hide">
+        <label>Ship or deliver to the site address?</label>
+        <div class="hint" id="shipToHint"></div>
+        <div class="seg" id="shipToSite"><button data-v="yes" class="on">Yes</button><button data-v="no">Different address</button></div>
+        <div id="shipToOther" class="hide"><label for="shipAddr">Address</label><textarea id="shipAddr"></textarea></div>
+      </div>
+      <label for="needBy">Date the client needs the products by</label>
+      <input type="date" id="needBy"><div class="hint">Leave blank if there's no specific date.</div>
+    </div>
+
+    <!-- Order immediately: sold types -->
+    <div data-t="small pm retail">
+      <label>Does anything need to be ordered immediately?</label>
+      <div class="seg" id="imm"><button data-v="yes">Yes</button><button data-v="no" class="on">No</button></div>
+      <div id="immWrap" class="hide">
+        <div id="immItems" class="items"></div>
+        <label for="immNote">Other items or notes</label><input type="text" id="immNote" placeholder="Anything not listed above">
+      </div>
+    </div>
+
+    <label for="notes">Notes</label>
+    <textarea id="notes"></textarea>
+
+    <button id="submit" class="btn btn-primary">Submit intake</button>
+    <div id="msg"></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const TYPES = { presale: 'Presale Review', proposal: 'New Proposal', retainer: 'Design Retainer', takeover: 'Takeover', small: 'Small Project', pm: 'PM Project', retail: 'Retail Sale' };
+const TRADES = ['Electrician', 'Carpenter', 'Drywall/Paint', 'HVAC', 'Landscape'];
+const TRADE_OPTS = ['Not needed', 'Needed', 'Client provided', 'Contractor provided', "Barrett's provided"];
+let all = null, recA = null, recB = null, busy = false;
+const seg = id => { const b = document.querySelector('#' + id + ' button.on'); return b ? b.dataset.v : ''; };
+const val = id => $(id).value.trim();
+const show = (id, on) => $(id).classList.toggle('hide', !on);
+const yn = v => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : v === 'none' ? 'None to send' : v;
+const money = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Which D-Tools records each type picks from
+const KINDS_A = { presale: ['opp'], proposal: ['opp'], retainer: ['proj', 'opp'], takeover: ['proj', 'opp'], small: ['proj', 'opp'], pm: ['proj', 'opp'], retail: ['proj', 'opp'] };
+const LABEL_A = { presale: 'Opportunity', proposal: 'Opportunity', retainer: 'Agreement project (the design retainer fee)', takeover: 'Agreement project (the takeover fee)', small: 'Project', pm: 'Project', retail: 'Project' };
+
+TRADES.forEach((t, i) => {
+  const row = document.createElement('div');
+  row.className = 'trade';
+  row.innerHTML = '<span>' + t + '</span><select data-i="' + i + '">' + TRADE_OPTS.map(o => '<option>' + o + '</option>').join('') + '</select>';
+  $('trades').appendChild(row);
+});
+
+document.addEventListener('change', e => { if (e.target.name === 'combine') refresh(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.seg button');
+  if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  if (b.parentElement.id === 'type') onType();
+  refresh();
+});
+
+function onType() {
+  const t = seg('type');
+  // Keep a picked record only if it fits the new type
+  if (recA && KINDS_A[t].indexOf(recA.kind) === -1) clearA();
+  if (!/retainer|takeover/.test(t)) { recB = null; $('qB').value = ''; $('quotesBWrap').classList.add('hide'); }
+  if (t === 'proposal' && !val('neededBy')) { const d = new Date(Date.now() + 7 * 864e5); $('neededBy').value = d.toISOString().slice(0, 10); }
+}
+function clearA() { recA = null; $('qA').value = ''; $('resA').innerHTML = ''; show('factsCard', false); }
+
+function refresh() {
+  const t = seg('type');
+  show('pickA', !!t);
+  show('pickB', /retainer|takeover/.test(t));
+  $('pickALabel').textContent = LABEL_A[t] || 'Opportunity';
+  $('pickAHint').textContent = /small|pm|retail/.test(t) ? 'Projects and won opportunities. If the project channel doesn\'t exist yet, the intake posts when the project is accepted.' : '';
+  const ready = t && recA && recA.details && (!/retainer|takeover/.test(t) || recB);
+  show('form', !!ready);
+  document.querySelectorAll('#form [data-t]').forEach(el => el.classList.toggle('hide', el.dataset.t.split(' ').indexOf(t) === -1));
+  show('contactsFixWrap', seg('contactsOk') === 'no');
+  // Presale
+  show('surveyWrap', seg('survey') === 'yes');
+  show('surveyWhenWrap', seg('surveySet') === 'yes');
+  show('surveyBestWrap', seg('surveySet') !== 'yes');
+  // Retainer / takeover
+  show('payWrap', seg('payReq') === 'yes');
+  show('ccWrap', seg('payType') === 'Credit Card');
+  // Small / PM
+  show('nonFinalWrap', seg('final') === 'no');
+  show('floorWrap', seg('floor') === 'yes');
+  show('shadeWrap', seg('shades') === 'yes');
+  show('specialWrap', seg('special') === 'yes');
+  // Retail
+  show('shipWrap', seg('saleType') === 'Ship via shipping carrier');
+  show('carrierWrap', seg('carrier') === 'Client requested shipping company');
+  show('shipToWrap', /Drop off|Drop ship|Ship via/.test(seg('saleType')));
+  show('shipToOther', seg('shipToSite') === 'no');
+  // Order immediately
+  show('immWrap', seg('imm') === 'yes');
+  // Same client
+  const sold = /small|pm|retail/.test(t);
+  show('relProjWrap', !!(related && sold && related.projects.length));
+  show('relOppWrap', !!(related && !/retainer|takeover/.test(t) && related.opps.length));
+  $('relOppLabel').textContent = sold ? 'Other open opportunities for this client. Accepted with this one?' : 'Other open opportunities for this client. Include them?';
+  const comb = document.querySelector('#relProj input:checked');
+  const into = comb && comb.value !== '' && related ? related.projects[Number(comb.value)].number : (recA ? recA.number : '');
+  $('relOppHint').textContent = sold ? 'Tick any accepted at the same time. They\'ll be flagged to become change orders on ' + into + ' instead of separate projects.'
+    : 'Tick any that belong with this ' + (t === 'presale' ? 'review' : 'proposal') + '.';
+}
+
+// ---------- Pickers ----------
+google.script.run.withSuccessHandler(list => { all = list || []; }).withFailureHandler(showErr).intakeRecordList();
+function picker(input, box, kinds, onPick) {
+  let timer = null;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const v = input.value.trim();
+    if (v.length < 2) { box.innerHTML = ''; return; }
+    const k = kinds();
+    if (all) {
+      const words = v.toLowerCase().split(/\s+/);
+      const hits = all.filter(r => k.indexOf(r.kind) !== -1 && words.every(w => (r.number + ' ' + r.client + ' ' + r.name).toLowerCase().includes(w)));
+      if (hits.length) return list(hits);
+    } else box.innerHTML = '<div class="hint">Loading D-Tools Cloud…</div>';
+    timer = setTimeout(() => google.script.run.withSuccessHandler(r => list(r.filter(x => k.indexOf(x.kind) !== -1))).withFailureHandler(showErr).intakeSearch(v), 400);
+  });
+  function list(rows) {
+    box.innerHTML = '';
+    if (!rows.length) { box.innerHTML = '<div class="hint">Nothing matches in D-Tools Cloud.</div>'; return; }
+    rows.slice(0, 25).forEach(r => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = esc(r.number) + ' · ' + esc(r.client) + ' · ' + esc(r.name) + ' <span class="kind">' + (r.kind === 'opp' ? 'Opportunity' + (r.stage ? ', ' + esc(r.stage) : '') : 'Project') + '</span>';
+      b.onclick = () => { box.innerHTML = ''; input.value = r.number + ' ' + r.client; onPick(r); };
+      box.appendChild(b);
+    });
+  }
+}
+picker($('qA'), $('resA'), () => KINDS_A[seg('type')] || ['opp'], r => {
+  recA = { kind: r.kind, id: r.id, number: r.number };
+  show('factsCard', true);
+  $('factsTitle').textContent = r.number + ' · ' + r.client;
+  $('facts').innerHTML = '<div class="hint">Loading from D-Tools Cloud…</div>';
+  $('contacts').textContent = '';
+  refresh();
+  $('quotesAWrap').classList.add('hide');
+  if (r.kind === 'opp') loadQuotes(r.id, 'quotesA');
+  ['relProjWrap', 'relOppWrap'].forEach(x => $(x).classList.add('hide')); related = null;
+  google.script.run.withSuccessHandler(d => { if (recA && recA.id === d.id) { recA.details = d; showFacts(d); loadRelated(d); if (d.kind === 'opp') loadQuoteItems(); refresh(); } })
+    .withFailureHandler(e => { clearA(); showErr(e); }).intakeDetails(r.kind, r.id);
+});
+picker($('qB'), $('resB'), () => ['opp'], r => { recB = { kind: r.kind, id: r.id, number: r.number }; loadQuotes(r.id, 'quotesB'); refresh(); });
+
+// Items to order immediately (and shade detection), from the project or the picked quotes
+function renderItems(src, from) {
+  recA.details.items = src.items || [];
+  const items = recA.details.items;
+  $('shadeHint').textContent = src.shades ? 'Shade items found on the ' + from + '.' : '';
+  if (src.shades) document.querySelectorAll('#shades button').forEach(b => b.classList.toggle('on', b.dataset.v === 'yes'));
+  const html = items.length ? items.map((it, i) => '<label><input type="checkbox" value="' + i + '"> ' + esc(it.qty + ' × ' + it.label) +
+    (it.status ? ' <span class="hint">' + esc(it.status) + '</span>' : '') + '</label>').join('')
+    : '<div class="hint" style="padding:8px">No product items on the ' + from + ' in D-Tools Cloud. List them below.</div>';
+  $('immItems').innerHTML = html;
+  $('floorItems').innerHTML = html;
+}
+let itemsTimer = null;
+function loadQuoteItems() {
+  if (!recA || recA.kind !== 'opp' || !recA.details) return;
+  const ids = pickedQuotes('quotesA').map(q => q.id), id = recA.id;
+  clearTimeout(itemsTimer);
+  if (!ids.length) { renderItems({ items: [] }, 'picked quote'); return; }
+  itemsTimer = setTimeout(() => google.script.run.withSuccessHandler(r => {
+    if (recA && recA.id === id && recA.details) renderItems(r, ids.length > 1 ? 'picked quotes' : 'quote');
+  }).withFailureHandler(showErr).intakeQuoteItems(ids), 300);
+}
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#quotesA')) loadQuoteItems(); });
+
+// Same client: other active projects (combine as a change order) and open opportunities (add to this intake)
+let related = null;
+function loadRelated(d) {
+  if (!d.clientId) return;
+  google.script.run.withSuccessHandler(r => {
+    if (!recA || recA.id !== d.id) return;
+    related = r;
+    $('relProj').innerHTML = '<label><input type="radio" name="combine" value="" checked> Keep ' + esc(d.number) + ' as its own project</label>' +
+      r.projects.map((p, i) => '<label><input type="radio" name="combine" value="' + i + '"> <span>Combine into <b>' + esc(p.number) + '</b> ' + esc(p.name) + ' as a change order' +
+        '<br><span class="hint">' + esc([p.stage, p.pm ? 'PM ' + p.pm : '', p.site].filter(Boolean).join(' · ')) + '</span></span></label>').join('');
+    $('relOpp').innerHTML = r.opps.map((o, i) => '<label><input type="checkbox" value="' + i + '"> ' + esc(o.label) + '</label>').join('');
+    refresh();
+  }).withFailureHandler(e => console.log(e)).intakeRelated(d.clientId, d.id, d.number);
+}
+
+// Quotes on an opportunity: active ones ticked, alternates can be picked instead or as well
+function loadQuotes(oppId, box) {
+  const wrap = $(box + 'Wrap');
+  wrap.classList.remove('hide');
+  $(box).innerHTML = '<div class="hint" style="padding:8px">Loading quotes…</div>';
+  google.script.run.withSuccessHandler(list => {
+    const cur = box === 'quotesA' ? recA : recB;
+    if (!cur || cur.id !== oppId) return;
+    if (!list.length) { $(box).innerHTML = '<div class="hint" style="padding:8px">No quotes on this opportunity yet.</div>'; if (box === 'quotesA') loadQuoteItems(); return; }
+    const anyActive = list.some(q => q.included);
+    $(box).innerHTML = list.map((q, i) => '<label><input type="checkbox" data-label="' + esc(q.label) + '" value="' + esc(q.id) + '"' +
+      ((anyActive ? q.included : i === 0) ? ' checked' : '') + '> <span>' + esc(q.label) + (q.included ? ' <span class="kind">Active</span>' : '') + '</span></label>').join('');
+    if (box === 'quotesA') loadQuoteItems();
+  }).withFailureHandler(e => { $(box).innerHTML = '<div class="hint" style="padding:8px">Couldn\'t load quotes: ' + esc((e && e.message) || e) + '</div>'; }).intakeQuotes(oppId);
+}
+const pickedQuotes = box => [...document.querySelectorAll('#' + box + ' input:checked')].map(c => ({ id: c.value, label: c.dataset.label }));
+
+function showFacts(d) {
+  const rows = [['Number', d.number + ' · ' + d.name + (d.kind === 'opp' ? ' (opportunity' + (d.stage ? ', ' + d.stage : '') + ')' : ' (project)')],
+    ['Type', [d.buildingType, d.marketSector].filter(Boolean).join(', ') || '<i>Not set in D-Tools</i>'],
+    ['Project type', d.projectType || '<i>Not set in D-Tools</i>'],
+    ['Owner', d.owner], ['PM', d.pm], ['Lead source', d.leadSource || '<i>Not set in D-Tools</i>'],
+    ['Site address', d.site || '<i>Not set in D-Tools</i>'],
+    ['Budget', d.budget ? money(d.budget) : ''], ['Price', d.price ? money(d.price) : '']].filter(r => r[1]);
+  $('facts').innerHTML = rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (/^<i>/.test(v) ? v : esc(v)) + '</dd>').join('');
+  $('contacts').innerHTML = d.contacts.length ? d.contacts.map(c => esc(c.name) + (c.primary ? ' <span class="kind">Primary</span>' : '') +
+    '<br><span class="hint">' + esc([c.title, c.company, c.phone, c.email].filter(Boolean).join(' · ')) + '</span>').join('<hr>') : '<i>No contacts in D-Tools Cloud</i>';
+  // Presale budget
+  $('targetBudget').value = d.budget ? d.budget : '';
+  $('budgetHint').textContent = d.budget ? 'From the opportunity budget in D-Tools Cloud.' : '';
+  // First payment (retainer/takeover)
+  const p = d.payment;
+  show('payBox', !!p);
+  if (p) {
+    $('payBox').innerHTML = '<label>First payment</label>' + esc([p.term, p.percent, p.amount ? money(p.amount) : ''].filter(Boolean).join(' · ')) + ' – <b>' + esc(p.status) + '</b>';
+    $('payHint').textContent = 'D-Tools Cloud shows the first payment as ' + p.status + '.';
+    const paid = /paid|invoiced/i.test(p.status) && !/not\s*invoiced/i.test(p.status);
+    document.querySelectorAll('#payReq button').forEach(b => b.classList.toggle('on', b.dataset.v === (paid ? 'no' : 'yes')));
+  } else $('payHint').textContent = d.kind === 'proj' ? 'No payment terms on this project in D-Tools Cloud.' : '';
+  // Projects: their own items. Opportunities: the items on the picked quotes (loaded with the quotes).
+  if (d.kind === 'proj') renderItems(d, 'project');
+  else { d.items = []; $('immItems').innerHTML = $('floorItems').innerHTML = '<div class="hint" style="padding:8px">Loading items from the quote…</div>'; }
+  $('shipToHint').textContent = d.site || 'No site address in D-Tools Cloud.';
+}
+
+// ---------- Submit ----------
+function showErr(e) { busy = false; $('submit').disabled = false; $('msg').className = 'msg err'; $('msg').textContent = (e && e.message) || String(e); }
+
+function collect() {
+  const t = seg('type'), d = recA.details;
+  const A = [], S = [], N = [], flags = {};
+  let floorItems = [];
+  const need = (cond, msg) => { if (!cond) throw new Error(msg); };
+  const add = (k, v) => { if (v) A.push([k, v]); };
+  need(seg('contactsOk') !== 'no' || val('contactsFix'), 'Say what\'s missing or wrong with the contacts.');
+  add('Contacts complete and correct', yn(seg('contactsOk')) + (seg('contactsOk') === 'no' ? ': ' + val('contactsFix') : ''));
+  if (seg('contactsOk') === 'no') N.push('Contacts need fixing in D-Tools Cloud: ' + val('contactsFix'));
+
+  if (t === 'presale') {
+    need(val('presentDate'), 'Enter about when the proposal will be presented.');
+    need(seg('presaleFiles'), 'Answer whether the presale folder is complete.');
+    add('Proposal to be presented', val('presentDate'));
+    add('Target budget', val('targetBudget') ? (/^[\d,.]+$/.test(val('targetBudget')) ? money(val('targetBudget').replace(/,/g, '')) : val('targetBudget')) : 'None');
+    add('Photos, drawings and notes in the presale folder', yn(seg('presaleFiles')));
+    add('Areas needing attention', val('attention'));
+    add('May be added', val('maybe'));
+    add('Site survey needed', yn(seg('survey')));
+    S.push(['Proposal to be presented', val('presentDate')], ['Target budget', A.find(a => a[0] === 'Target budget')[1]]);
+    if (seg('presaleFiles') === 'no') N.push('Photos, drawings and notes not all in the presale folder');
+    if (val('attention')) N.push('Areas needing attention: ' + val('attention'));
+    if (val('maybe')) N.push('Not in the proposal yet: ' + val('maybe'));
+    if (seg('survey') === 'yes') {
+      need(seg('surveySales'), 'Answer whether the salesperson will be on site.');
+      add('Site survey time set', yn(seg('surveySet')));
+      add('Site survey date and time', seg('surveySet') === 'yes' ? val('surveyWhen').replace('T', ' ') : '');
+      add('Best times for the survey', seg('surveySet') !== 'yes' ? val('surveyBest') : '');
+      add('Salesperson on site', yn(seg('surveySales')));
+      add('Look at on site', val('surveyItems'));
+      N.push('Site survey needed' + (seg('surveySet') === 'yes' && val('surveyWhen') ? ': ' + val('surveyWhen').replace('T', ' ') : ', not scheduled yet'));
+    }
+  }
+  if (t === 'proposal') {
+    need(val('neededBy'), 'Enter the date the proposal is needed by.');
+    need(seg('proposalFolder'), 'Answer whether the presale folder and proposal builder are done.');
+    add('Proposal needed by', val('neededBy'));
+    add('Presale folder and proposal builder done', yn(seg('proposalFolder')));
+    S.push(['Needed by', val('neededBy')]);
+    if (seg('proposalFolder') === 'no') N.push('Presale folder or proposal builder not done yet');
+  }
+  if (/retainer|takeover/.test(t)) {
+    need(seg('payReq'), 'Answer whether a payment request needs to go to the client.');
+    add('Payment request needed', yn(seg('payReq')));
+    if (seg('payReq') === 'yes') {
+      need(seg('payType'), 'Pick the payment type.');
+      add('Payment type', seg('payType'));
+      if (seg('payType') === 'Credit Card') { need(seg('ccFee'), 'Answer whether the credit card fee was communicated.'); add('Credit card fee communicated', yn(seg('ccFee'))); }
+      N.push('Payment request needed (' + seg('payType') + ')' + (seg('payType') === 'Credit Card' && seg('ccFee') === 'no' ? '. Credit card fee not communicated yet' : ''));
+      flags.payment = true;
+    }
+  }
+  if (/small|pm/.test(t)) {
+    need(seg('contract'), 'Pick fixed bid or estimate + overage.');
+    need(seg('final'), 'Answer whether all items are final selections.');
+    need(seg('final') !== 'no' || val('nonFinal'), 'List the items that aren\'t final.');
+    const floorPicked = seg('floor') === 'yes' ? [...document.querySelectorAll('#floorItems input:checked')].map(c => d.items[Number(c.value)]).map(it => it.qty + ' × ' + it.label).concat(val('floorNote') ? [val('floorNote')] : []) : [];
+    need(seg('floor') !== 'yes' || floorPicked.length, 'Pick the floor model or clearance items, or list them.');
+    need(seg('files'), 'Answer whether files are uploaded or sent to engineering.');
+    need(seg('security'), 'Pick the security contractor.');
+    need(seg('shades'), 'Answer whether the project includes shades.');
+    if (seg('shades') === 'yes') need(seg('shadeBrand') && seg('shadeMeas') && seg('shadeFab'), 'Finish the shade questions.');
+    need(seg('special') !== 'yes' || val('specialNote'), 'Say which program or special pricing.');
+    add('Contract', seg('contract'));
+    add('All items final selections', yn(seg('final')) + (seg('final') === 'no' ? ': ' + val('nonFinal') : ''));
+    add('Floor model or clearance items', seg('floor') === 'yes' ? floorPicked.join('; ') : 'No');
+    add('Files uploaded or sent to engineering', yn(seg('files')));
+    add('Security contractor', seg('security'));
+    add('Shades', yn(seg('shades')));
+    if (seg('shades') === 'yes') {
+      add('Shade brand', seg('shadeBrand')); add('Shade quote', val('shadeQuote'));
+      add('Shade measurements final', yn(seg('shadeMeas'))); add('Shade fabrics final', yn(seg('shadeFab'))); add('Shade notes', val('shadeNotes'));
+    }
+    add('Special pricing or trade-in', seg('special') === 'yes' ? 'Yes: ' + val('specialNote') : 'No');
+    const trades = [...document.querySelectorAll('#trades select')].map((s, i) => [TRADES[i], s.value]).filter(([, v]) => v !== 'Not needed');
+    add('3rd party contractor needs', trades.map(([k, v]) => k + ': ' + v).join('; '));
+    add('Scheduling expectations', val('scheduling'));
+    add('Pending decisions or possible changes', val('pending'));
+    S.push(['Contract', seg('contract')]);
+    if (seg('final') === 'no') { N.push('Not all items are final selections: ' + val('nonFinal')); flags.selections = true; }
+    if (seg('floor') === 'yes') { N.push('Floor model or clearance items: ' + floorPicked.join('; ')); flags.floor = true; }
+    floorItems = floorPicked;
+    if (seg('files') === 'no') N.push('Photos, plans or files not uploaded or sent to engineering');
+    if (seg('shades') === 'yes') N.push('Shades: ' + seg('shadeBrand') + (val('shadeQuote') ? ', ' + val('shadeQuote') : '') +
+      (seg('shadeMeas') === 'no' ? '. Measurements not final' : '') + (seg('shadeFab') === 'no' ? '. Fabrics not final' : ''));
+    if (seg('special') === 'yes') { N.push('Special pricing / trade-in: ' + val('specialNote')); flags.special = true; }
+    if (val('scheduling')) S.push(['Scheduling', val('scheduling')]);
+    if (val('pending')) N.push('Pending decisions: ' + val('pending'));
+  }
+  if (t === 'retail') {
+    need(seg('saleType'), 'Pick the sale type.');
+    const st = seg('saleType');
+    add('Sale type', st);
+    if (st === 'Ship via shipping carrier') {
+      add('Shipping type', seg('shipType')); add('Shipping carrier', seg('carrier'));
+      if (seg('carrier') === 'Client requested shipping company') {
+        need(val('shipCo'), 'Enter the shipping company.');
+        add('Shipping company', val('shipCo')); add('Shipping company contact', val('shipContact'));
+      }
+    }
+    if (/Drop off|Drop ship|Ship via/.test(st)) {
+      need(seg('shipToSite') === 'yes' || val('shipAddr'), 'Enter the address to ship or deliver to.');
+      add('Ship or deliver to', seg('shipToSite') === 'yes' ? (d.site || 'Site address (not set in D-Tools)') : val('shipAddr'));
+    }
+    add('Needed by', val('needBy'));
+    S.push(['Sale type', st + (st === 'Ship via shipping carrier' ? ' (' + seg('shipType') + ')' : '')]);
+    if (val('needBy')) S.push(['Needed by', val('needBy')]);
+    if (/Drop off|Drop ship|Ship via/.test(st)) S.push(['To', A.find(a => a[0] === 'Ship or deliver to')[1]]);
+  }
+  if (/small|pm|retail/.test(t) && seg('imm') === 'yes') {
+    const picked = [...document.querySelectorAll('#immItems input:checked')].map(c => d.items[Number(c.value)]).map(it => it.qty + ' × ' + it.label);
+    if (val('immNote')) picked.push(val('immNote'));
+    need(picked.length, 'Pick the items to order immediately, or list them.');
+    add('Order immediately', picked.join('; '));
+    N.unshift(':rotating_light: Order immediately: ' + picked.join('; '));
+    flags.immediate = true;
+  } else if (/small|pm|retail/.test(t)) add('Order immediately', 'No');
+  add('Notes', val('notes'));
+  const sold = /small|pm|retail/.test(t);
+  const extraOpps = related && !/retainer|takeover/.test(t) ? [...document.querySelectorAll('#relOpp input:checked')].map(c => related.opps[Number(c.value)]).map(o => ({ id: o.id, number: o.number, label: o.label })) : [];
+  const comb = sold && related ? document.querySelector('#relProj input:checked') : null;
+  const cp = comb && comb.value !== '' ? related.projects[Number(comb.value)] : null;
+  const combineInto = cp ? { id: cp.id, number: cp.number, pm: cp.pm, label: cp.number + ' ' + cp.name } : null;
+  const qA = recA.kind === 'opp' ? pickedQuotes('quotesA') : [], qB = recB ? pickedQuotes('quotesB') : [];
+  if (/presale/.test(t) && document.querySelector('#quotesA input')) need(qA.length, 'Pick the quote for the review.');
+  return { type: t, record: { kind: recA.kind, id: recA.id }, quoteRecord: recB ? { kind: recB.kind, id: recB.id } : null,
+    quotes: qA, quoteQuotes: qB, extraOpps: extraOpps, combineInto: combineInto,
+    answers: A, summary: S, attention: N, flags: flags, notes: val('notes'), floorItems: floorItems };
+}
+
+$('submit').addEventListener('click', () => {
+  if (busy) return;
+  let form;
+  try { form = collect(); } catch (e) { return showErr(e); }
+  busy = true; $('submit').disabled = true; $('msg').className = 'msg'; $('msg').textContent = 'Sending…';
+  google.script.run.withSuccessHandler(r => {
+    busy = false; $('submit').disabled = false;
+    $('msg').className = 'msg ok';
+    $('msg').textContent = 'Sent (' + r.id + '). ' + (r.channel ? 'Posted in #' + r.channel + '.' : r.pending ? 'The project channel doesn\'t exist yet, so it will post when the project is accepted.' : 'No Slack channel found; the team was alerted.');
+    ['attention', 'maybe', 'surveyBest', 'surveyItems', 'nonFinal', 'shadeQuote', 'shadeNotes', 'specialNote', 'scheduling', 'pending', 'shipCo', 'shipContact', 'shipAddr', 'immNote', 'notes', 'contactsFix']
+      .forEach(id => $(id).value = '');
+    document.querySelectorAll('#immItems input, #floorItems input').forEach(c => c.checked = false); $('floorNote').value = '';
+    $('submit').disabled = true;
+    setTimeout(() => { $('submit').disabled = false; }, 3000);
+  }).withFailureHandler(showErr).intakeSubmit(form);
+});
+refresh();
+</script>
+</body>
+</html>

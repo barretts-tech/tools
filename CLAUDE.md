@@ -4,11 +4,18 @@ Home Screen launchers and a tools list for Barrett's internal web apps. The apps
 
 Hosting: Cloudflare Worker "tools" (Barrett's Cloudflare account), deployed automatically from `main`, served at https://barrettsapps.tech behind Cloudflare Access (Google login, @barrettshometheater.com only). `wrangler.jsonc` + `src/worker.js`; `.assetsignore` lists files that are never served. The old GitHub Pages copy (barretts-tech.github.io/tools) still runs until it's turned off; it is public. Ask John before turning it off, since people's Home Screen icons may point to it.
 
-Moving an app off Apps Script hosting: its page moves into this repo and calls `/api/<key>`; the Worker forwards to the app's Apps Script `/exec` (listed in `APPS_SCRIPT_URLS` in `wrangler.jsonc`) with the user's email and the secret key (Worker secret `APPS_SCRIPT_KEY`, Script Property `PROXY_KEY`). Changing an app's Apps Script deployment breaks its old links: check with John first.
+Moving an app off Apps Script hosting (done: intake, service):
+- The page goes in `<key>/index.html` here (the app itself, not a launcher), loads `/gs.js` with `window.GS_APP = '<key>'`, and keeps its `google.script.run` calls unchanged; gs.js sends them to `/api/<key>`. Template values (`<?= ?>`) become a startup call (e.g. `serviceInit`). Keep the Apps Script copy of the page in step: note the source file in a comment at the top.
+- The Worker forwards to the script's "barrettsapps API" deployment (Execute as automations@, access Anyone) with the user's email and the shared key. The script's `Proxy.gs` checks the key (Script Property `PROXY_KEY`), allows only the functions in `PROXY_APPS`, and sets `PROXY_USER`, which the script's user lookup uses first.
+- Worker secrets (dashboard, never in this repo): `APPS_SCRIPT_KEY`, and `APPS_SCRIPT_URLS` (JSON, app key -> /exec link). Add the new app to `APPS_SCRIPT_URLS`.
+- In `apps.js`, `url` is `/<key>/`.
+- Every time the script changes, update the "barrettsapps API" deployment to the new version as well as its other deployments.
+- Changing an app's existing Apps Script deployment, or retiring its old link, breaks links: check with John first.
+- Never commit `.dev.vars` (local test secrets).
 
 ## Adding an app
-1. Add one entry to `apps.js`: key, `group`, `name`, `short` (Home Screen label, about 12 characters), `url` (the deployment's `/exec` link plus any `?app=` parameter, never a googleusercontent link), `blurb`.
-2. Copy an existing launcher folder (e.g. `time/`) to a folder named with the new key, and change the key and title in its `index.html`.
+1. Add one entry to `apps.js`: key, `group`, `name`, `short` (Home Screen label, about 12 characters), `url` (`/<key>/` for apps hosted here; otherwise the deployment's `/exec` link plus any `?app=` parameter, never a googleusercontent link), `blurb`.
+2. For an app still on Apps Script, copy an existing launcher folder (e.g. `time/`) to a folder named with the new key, and change the key and title in its `index.html`.
 3. Groups so far: Projects, Service, Office, HR. Reuse one before adding a new group. Groups show as categories on the tools page (filter buttons, in the order in `GROUP_ORDER` in index.html; unlisted groups go last).
 4. Push to `main`. Cloudflare (and GitHub Pages, while it's on) publishes in about a minute.
 

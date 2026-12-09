@@ -5,7 +5,7 @@
 //   and still refuse anything that didn't come through here.
 //
 // Settings (Workers & Pages > barretts-tools > Settings > Variables and Secrets):
-//   APPS_SCRIPT_URLS  JSON text, e.g. {"co":"https://script.google.com/macros/s/.../exec"}  (plain variable)
+//   APPS_SCRIPT_URLS  JSON text, e.g. {"intake":"https://script.google.com/macros/s/.../exec"}  (secret)
 //   APPS_SCRIPT_KEY   the shared secret, also saved in each script's Script Properties as PROXY_KEY  (secret)
 
 export default {

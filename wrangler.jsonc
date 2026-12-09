@@ -8,8 +8,8 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
-  "vars": {
-    // App key -> Apps Script /exec link. Filled in as each app moves over.
-    "APPS_SCRIPT_URLS": "{}"
-  }
+  // Secrets set in the dashboard (Settings > Variables and Secrets), never in this public repo:
+  //   APPS_SCRIPT_KEY   shared key; same value as Script Property PROXY_KEY in each Apps Script
+  //   APPS_SCRIPT_URLS  JSON: app key -> that script's "barrettsapps API" deployment /exec link,
+  //                     e.g. {"intake":"https://script.google.com/macros/s/.../exec","service":"..."}
 }
