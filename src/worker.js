@@ -24,11 +24,12 @@ async function api(request, env, url) {
   if (!email.endsWith('@barrettshometheater.com')) return json({ ok: false, error: 'Not signed in.' }, 401);
 
   const app = url.pathname.split('/')[2] || '';
+  // Links and app keys never contain spaces, so stray line breaks from pasting are removed.
   // Setup problems get a specific message so they're quick to fix in the dashboard.
   if (!env.APPS_SCRIPT_KEY) return json({ ok: false, error: 'Setup: the APPS_SCRIPT_KEY secret is missing on the Worker.' }, 500);
   if (!env.APPS_SCRIPT_URLS) return json({ ok: false, error: 'Setup: the APPS_SCRIPT_URLS secret is missing on the Worker.' }, 500);
   let urls;
-  try { urls = JSON.parse(String(env.APPS_SCRIPT_URLS).replace(/[\u201C\u201D]/g, '"')); }
+  try { urls = JSON.parse(String(env.APPS_SCRIPT_URLS).replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, '')); }
   catch (e) { return json({ ok: false, error: 'Setup: APPS_SCRIPT_URLS is not valid JSON (' + e.message + ').' }, 500); }
   const target = urls[app];
   if (!target) return json({ ok: false, error: 'Setup: APPS_SCRIPT_URLS has no entry for "' + app + '". It has: ' + Object.keys(urls).join(', ') }, 500);
