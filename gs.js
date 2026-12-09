@@ -38,4 +38,15 @@
   window.google = window.google || {};
   window.google.script = window.google.script || {};
   Object.defineProperty(window.google.script, 'run', { get: function () { return runner(null, null); } });
+  // google.script.url.getLocation: the page's own query string, in the same shape Apps Script gives.
+  window.google.script.url = {
+    getLocation: function (cb) {
+      var parameter = {}, parameters = {};
+      new URLSearchParams(location.search).forEach(function (v, k) {
+        if (!(k in parameter)) parameter[k] = v;
+        (parameters[k] = parameters[k] || []).push(v);
+      });
+      cb({ parameter: parameter, parameters: parameters, hash: location.hash.replace(/^#/, '') });
+    },
+  };
 })();
