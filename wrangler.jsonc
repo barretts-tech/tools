@@ -1,0 +1,15 @@
+{
+  // Cloudflare Worker that serves the tools site and forwards /api/* to Apps Script. See src/worker.js.
+  "name": "barretts-tools",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // App key -> Apps Script /exec link. Filled in as each app moves over.
+    "APPS_SCRIPT_URLS": "{}"
+  }
+}
