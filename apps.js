@@ -10,5 +10,6 @@ const APPS = {
   finder: { group: 'Projects', name: 'D-Tools Product Finder', short: 'Products', url: '/finder/', blurb: 'Find projects and quotes that use a brand or product.' },
   intake: { group: 'Projects', name: 'Project Intake', short: 'Intake', url: '/intake/', blurb: 'Send an opportunity or project to presale review, proposal, ordering or a payment request.' },
   service: { group: 'Service', name: 'Service Request', short: 'Service', url: '/service/', blurb: 'Create a ProVision service ticket for Advanced Support.' },
+  lutron: { group: 'Projects', name: 'Lumaris and Rania Tape Calculator', short: 'Tape Calc', url: '/lutron/', blurb: 'Check Lutron Lumaris and Rania tape light runs, wire and power interface load.' },
   timeoff: { group: 'HR', name: 'Time Off', short: 'Time Off', url: '/timeoff/', blurb: 'Request PTO and other time off, see your balance, and approve requests for your team.' },
 };
