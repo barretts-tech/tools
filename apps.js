@@ -13,5 +13,7 @@ const APPS = {
   labels: { group: 'Projects', name: 'Project Staging Labels', short: 'Staging', url: '/labels/', blurb: 'Pick lists, pack slips and staging labels for a project\'s ready-to-order items.' },
   rooms: { group: 'Projects', name: 'Room List Builder', short: 'Room List', url: '/rooms/', blurb: 'Pull a project\'s rooms from D-Tools into a Room List sheet in the client folder.' },
   lutron: { group: 'Projects', name: 'Lumaris and Rania Tape Calculator', short: 'Tape Calc', url: '/lutron/', blurb: 'Check Lutron Lumaris and Rania tape light runs, wire and power interface load.' },
+  // Still on Apps Script (bound to the Tape Light Models sheet); launcher folder tapewire/ forwards to it.
+  tapewire: { group: 'Lighting', name: 'Tape Light Wiring Calculator', short: 'Tape Wiring', url: 'https://script.google.com/a/macros/barrettshometheater.com/s/AKfycbyYvfdvXOgmSO8qOevidHy7nUch_uDkdHkaR0NFuPWhltjCy8ZjQ17HgPuBkbsv_cwB/exec', blurb: 'Size wire for two-wire tape light runs from the tape models sheet.' },
   timeoff: { group: 'HR', name: 'Time Off', short: 'Time Off', url: '/timeoff/', blurb: 'Request PTO and other time off, see your balance, and approve requests for your team.' },
 };
