@@ -50,3 +50,25 @@
     },
   };
 })();
+
+// "‹ Tools" link at the start of each app's header, back to the launcher (barrettsapps.tech).
+// Hidden in the Time Tracker's pop-out timer (body.mini).
+(function () {
+  function add() {
+    var header = document.querySelector('.app-header');
+    if (!header || header.querySelector('.bt-home')) return;
+    var style = document.createElement('style');
+    style.textContent =
+      '.bt-home{color:#fff;text-decoration:none;font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;' +
+      'display:inline-flex;align-items:center;min-height:44px;padding:0 10px 0 0;margin-right:2px;border-right:1px solid rgba(255,255,255,.25);white-space:nowrap}' +
+      '.bt-home:hover{color:#BAD80A}body.mini .bt-home{display:none}';
+    document.head.appendChild(style);
+    var a = document.createElement('a');
+    a.className = 'bt-home';
+    a.href = '/';
+    a.setAttribute('aria-label', "Back to Barrett's Tools");
+    a.textContent = '‹ Tools';
+    header.insertBefore(a, header.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
