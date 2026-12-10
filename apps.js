@@ -10,5 +10,5 @@ const APPS = {
   finder: { group: 'Projects', name: 'D-Tools Product Finder', short: 'Products', url: '/finder/', blurb: 'Find projects and quotes that use a brand or product.' },
   intake: { group: 'Projects', name: 'Project Intake', short: 'Intake', url: '/intake/', blurb: 'Send an opportunity or project to presale review, proposal, ordering or a payment request.' },
   service: { group: 'Service', name: 'Service Request', short: 'Service', url: '/service/', blurb: 'Create a ProVision service ticket for Advanced Support.' },
-  timeoff: { group: 'HR', name: 'Time Off', short: 'Time Off', url: 'https://script.google.com/a/barrettshometheater.com/macros/s/AKfycbxh3lv1tzj0lAF3ZSomRqxjUX7Z-GiI9-RULwxBuU0CfO0DDpbSbylD6ArTKWAOQuzZ/exec', blurb: 'Request PTO and other time off, see your balance, and approve requests for your team.' },
+  timeoff: { group: 'HR', name: 'Time Off', short: 'Time Off', url: '/timeoff/', blurb: 'Request PTO and other time off, see your balance, and approve requests for your team.' },
 };

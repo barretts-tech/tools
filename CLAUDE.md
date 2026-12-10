@@ -4,7 +4,7 @@ Home Screen launchers and a tools list for Barrett's internal web apps. The apps
 
 Hosting: Cloudflare Worker "tools" (Barrett's Cloudflare account), deployed automatically from `main`, served at https://barrettsapps.tech behind Cloudflare Access (Google login, @barrettshometheater.com only). `wrangler.jsonc` + `src/worker.js`; `.assetsignore` lists files that are never served. The old GitHub Pages copy (barretts-tech.github.io/tools) is frozen on branch `gh-pages-legacy` (the launcher as of Dec 8, 2026) so old Home Screen icons keep working; it is public. Ask John before turning it off, since people's Home Screen icons may point to it.
 
-Moving an app off Apps Script hosting (done: intake, service, co, time, punch, finder):
+Moving an app off Apps Script hosting (done: intake, service, co, time, punch, finder, timeoff):
 - The page goes in `<key>/index.html` here (the app itself, not a launcher), loads `/gs.js` with `window.GS_APP = '<key>'`, and keeps its `google.script.run` calls unchanged; gs.js sends them to `/api/<key>`. Template values (`<?= ?>`) become a startup call (e.g. `serviceInit`). Keep the Apps Script copy of the page in step: note the source file in a comment at the top.
 - The Worker forwards to the script's "barrettsapps API" deployment (Execute as automations@, access Anyone) with the user's email and the shared key. The script's `Proxy.gs` checks the key (Script Property `PROXY_KEY`), allows only the functions in `PROXY_APPS`, and sets `PROXY_USER`, which the script's user lookup uses first.
 - Worker secrets (dashboard, never in this repo): `APPS_SCRIPT_KEY`, and `APPS_SCRIPT_URLS` (JSON, app key -> /exec link). Add the new app to `APPS_SCRIPT_URLS`.
