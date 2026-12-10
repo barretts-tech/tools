@@ -4,7 +4,7 @@ Home Screen launchers and a tools list for Barrett's internal web apps. The apps
 
 Hosting: Cloudflare Worker "tools" (Barrett's Cloudflare account), deployed automatically from `main`, served at https://barrettsapps.tech behind Cloudflare Access (Google login, @barrettshometheater.com only). `wrangler.jsonc` + `src/worker.js`; `.assetsignore` lists files that are never served. The old GitHub Pages copy (barretts-tech.github.io/tools) is frozen on branch `gh-pages-legacy` (the launcher as of Dec 8, 2026) so old Home Screen icons keep working; it is public. Ask John before turning it off, since people's Home Screen icons may point to it.
 
-Moving an app off Apps Script hosting (done: intake, service, co, time, punch, finder, timeoff, lutron, labels, rooms):
+Moving an app off Apps Script hosting (done: intake, service, co, time, punch, finder, timeoff, lutron, labels, rooms, tapewire, tasks):
 - A page with no `google.script.run` calls (lutron) needs no Worker entry or Apps Script deployment: it still loads `/gs.js` for the "‹ Tools" link, and its old Apps Script link shows the moved page.
 - The page goes in `<key>/index.html` here (the app itself, not a launcher), loads `/gs.js` with `window.GS_APP = '<key>'`, and keeps its `google.script.run` calls unchanged; gs.js sends them to `/api/<key>` and adds the "‹ Tools" back link to the page's `.app-header` (give new apps that header). Template values (`<?= ?>`) become a startup call (e.g. `serviceInit`). Keep the Apps Script copy of the page in step: note the source file in a comment at the top.
 - The Worker forwards to the script's "barrettsapps API" deployment (Execute as automations@, access Anyone) with the user's email and the shared key. The script's `Proxy.gs` checks the key (Script Property `PROXY_KEY`), allows only the functions in `PROXY_APPS`, and sets `PROXY_USER`, which the script's user lookup uses first.
@@ -22,7 +22,8 @@ Moving an app off Apps Script hosting (done: intake, service, co, time, punch, f
 1. Add one entry to `apps.js`: key, `group`, `name`, `short` (Home Screen label, about 12 characters), `url` (`/<key>/` for apps hosted here; otherwise the deployment's `/exec` link plus any `?app=` parameter, never a googleusercontent link), `blurb`.
 2. For an app still on Apps Script, copy an existing launcher folder (e.g. `time/`) to a folder named with the new key, and change the key and title in its `index.html`.
 3. Groups so far: Projects, Service, Office, HR. Reuse one before adding a new group. John sets the layout (each app's group, order and Show Y/N, plus the order of the groups) in the Launcher tab of Barrett's Tool Registry. The page reads it from `/api/launcher` (`launcherConfig` in D-Tools Automation, cached 5 minutes) and keeps the last copy in the browser. The `group` in `apps.js` and `GROUP_ORDER` in index.html are only the fallback when the tab can't be read, and the group a new app uses until John gives it a row. Tell John to add a row for every new app.
-4. Push to `main`. Cloudflare (and GitHub Pages, while it's on) publishes in about a minute.
+4. Not for everyone? Add `restricted: true` in `apps.js` (the tile then only shows when the server's layout says this person may see it, never from the fallback) and have John fill the app's Access cell on the Launcher tab. The app must also check that cell itself; see the Task Tracker's `Access.gs`.
+5. Push to `main`. Cloudflare (and GitHub Pages, while it's on) publishes in about a minute.
 
 ## Rules
 - Keep the green B icon (`apple-touch-icon.png`, 180x180) for every app unless asked otherwise.

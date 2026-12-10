@@ -47,7 +47,8 @@ function layout() {
   // Apps with an Order come first in their group; apps without a row keep their apps.js order after them.
   const pos = k => (cfgApps[k] && typeof cfgApps[k].order === 'number') ? cfgApps[k].order : 1e6 + keys.indexOf(k);
   groups = {};
-  keys.filter(k => !(cfgApps[k] && cfgApps[k].show === false)).sort((a, b) => pos(a) - pos(b)).forEach(k => {
+  // Restricted apps show only when the layout from the server lists them as shown for this person.
+  keys.filter(k => APPS[k].restricted ? (cfgApps[k] && cfgApps[k].show === true) : !(cfgApps[k] && cfgApps[k].show === false)).sort((a, b) => pos(a) - pos(b)).forEach(k => {
     const g = (cfgApps[k] && cfgApps[k].group) || APPS[k].group || 'Other';
     (groups[g] = groups[g] || []).push(k);
   });
