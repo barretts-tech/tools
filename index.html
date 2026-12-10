@@ -1,71 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Barrett's Tools</title>
-<meta name="apple-mobile-web-app-title" content="Barrett's Tools">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600&display=swap" rel="stylesheet">
-<style>
-body{margin:0;background:#F7F7F5;color:#181717;font:16px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-header{background:#181717;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:3px solid #BAD80A;font:600 1.1rem 'Exo 2',sans-serif}
-header img{height:32px}
-main{max-width:720px;margin:0 auto;padding:16px}
-a.tile{display:block;background:#fff;border:1px solid #DDDCD8;border-radius:8px;padding:14px 16px;margin-bottom:12px;color:inherit;text-decoration:none;box-shadow:0 1px 3px rgba(24,23,23,.08)}
-a.tile:hover{border-color:#BAD80A}
-a.tile b{font:600 1.05rem 'Exo 2',sans-serif;display:block}
-a.tile span{color:#5C5A5A;font-size:14px}
-.tip{color:#5C5A5A;font-size:14px;margin-top:20px}
-h2{font:600 .95rem 'Exo 2',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#5C5A5A;margin:20px 0 8px;border-bottom:2px solid #BAD80A;padding-bottom:4px}
-.add{margin:-6px 0 14px 4px;font-size:13px}.add a{color:#4F5C00}
-.cats{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
-.cats button{min-height:40px;padding:0 14px;border:1px solid #DDDCD8;border-radius:999px;background:#fff;color:#181717;font:600 .9rem system-ui,sans-serif;cursor:pointer}
-.cats button.on{background:#181717;color:#fff;border-color:#181717}
-.cats button small{color:#8A8888;font-weight:400;margin-left:4px}.cats button.on small{color:#BAD80A}
-#q{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border:1px solid #DDDCD8;border-radius:8px;font:16px system-ui,sans-serif;margin-bottom:4px}
-#q:focus{outline:2px solid #BAD80A;border-color:#BAD80A}
-.empty{color:#5C5A5A;padding:12px 4px}
-</style>
-</head><body>
-<header><img src="apple-touch-icon.png" alt="">Barrett's Tools</header>
-<main><input id="q" type="search" placeholder="Search tools" autocomplete="off"><div class="cats" id="cats"></div><div id="list"></div><p class="tip">iPhone: tap "Add … to Home Screen" under a tool, then Share &gt; Add to Home Screen. Or add this page to get all the tools in one icon.</p></main>
-<script src="apps.js"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moved to barrettsapps.tech</title>
 <script>
-// Category order on the page. Groups not listed here show after these, A to Z.
-const GROUP_ORDER = ['Projects', 'Service', 'Office', 'HR'];
-const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const groups = {};
-Object.keys(APPS).forEach(k => (groups[APPS[k].group || 'Other'] = groups[APPS[k].group || 'Other'] || []).push(k));
-const order = Object.keys(groups).sort((a, b) => {
-  const ia = GROUP_ORDER.indexOf(a), ib = GROUP_ORDER.indexOf(b);
-  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
-});
-let cat = '';
-try { cat = new URLSearchParams(location.search).get('cat') || localStorage.getItem('tools-cat') || ''; } catch (e) {}
-if (cat && !groups[cat]) cat = '';
-
-function render() {
-  const q = document.getElementById('q').value.trim().toLowerCase();
-  const total = Object.keys(APPS).length;
-  document.getElementById('cats').innerHTML =
-    '<button data-c="" class="' + (cat ? '' : 'on') + '">All<small>' + total + '</small></button>' +
-    order.map(g => '<button data-c="' + esc(g) + '" class="' + (cat === g ? 'on' : '') + '">' + esc(g) + '<small>' + groups[g].length + '</small></button>').join('');
-  const html = order.filter(g => !cat || g === cat).map(g => {
-    const keys = groups[g].filter(k => !q || (APPS[k].name + ' ' + APPS[k].blurb + ' ' + g).toLowerCase().indexOf(q) > -1);
-    if (!keys.length) return '';
-    return '<h2>' + esc(g) + '</h2>' + keys.map(k =>
-      '<a class="tile" href="' + esc(APPS[k].url) + '"><b>' + esc(APPS[k].name) + '</b><span>' + esc(APPS[k].blurb) + '</span></a>' +
-      '<div class="add"><a href="' + k + '/?stay">Add ' + esc(APPS[k].short) + ' to Home Screen</a></div>').join('');
-  }).join('');
-  document.getElementById('list').innerHTML = html || '<p class="empty">No tools match.</p>';
-}
-document.getElementById('cats').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  cat = b.dataset.c;
-  try { localStorage.setItem('tools-cat', cat); } catch (err) {}
-  render();
-});
-document.getElementById('q').addEventListener('input', render);
-render();
+// This old GitHub Pages launcher is retired. Send /tools/<app>/ to the same app on barrettsapps.tech.
+var rest = location.pathname.replace(/^\/tools\/?/, '').replace(/index\.html$/, '');
+location.replace('https://barrettsapps.tech/' + rest);
 </script>
+</head><body style="font-family:system-ui,sans-serif;text-align:center;margin-top:48px">
+<p>Barrett's tools moved to <a href="https://barrettsapps.tech/">barrettsapps.tech</a>.</p>
 </body></html>
