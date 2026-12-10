@@ -31,22 +31,39 @@ h2{font:600 .95rem 'Exo 2',sans-serif;text-transform:uppercase;letter-spacing:.0
 <main><input id="q" type="search" placeholder="Search tools" autocomplete="off"><div class="cats" id="cats"></div><div id="list"></div><p class="tip">iPhone: tap "Add … to Home Screen" under a tool, then Share &gt; Add to Home Screen. Or add this page to get all the tools in one icon.</p></main>
 <script src="apps.js"></script>
 <script>
-// Category order on the page. Groups not listed here show after these, A to Z.
+// Built-in category order, used until the Launcher tab of the Tool Registry has been read (and if it can't be).
+// Groups not listed show after these, A to Z.
 const GROUP_ORDER = ['Projects', 'Service', 'Office', 'HR'];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const groups = {};
-Object.keys(APPS).forEach(k => (groups[APPS[k].group || 'Other'] = groups[APPS[k].group || 'Other'] || []).push(k));
-const order = Object.keys(groups).sort((a, b) => {
-  const ia = GROUP_ORDER.indexOf(a), ib = GROUP_ORDER.indexOf(b);
-  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
-});
-let cat = '';
+
+// Layout from the Launcher tab (group, order, show per app; group order), via /api/launcher (Launcher.gs in
+// D-Tools Automation). The last one received is kept in this browser so the page doesn't jump on reload.
+let CFG = null;
+try { CFG = JSON.parse(localStorage.getItem('tools-layout') || 'null'); } catch (e) {}
+let groups = {}, order = [], cat = '';
+function layout() {
+  const cfgApps = (CFG && CFG.apps) || {};
+  const keys = Object.keys(APPS);
+  // Apps with an Order come first in their group; apps without a row keep their apps.js order after them.
+  const pos = k => (cfgApps[k] && typeof cfgApps[k].order === 'number') ? cfgApps[k].order : 1e6 + keys.indexOf(k);
+  groups = {};
+  keys.filter(k => !(cfgApps[k] && cfgApps[k].show === false)).sort((a, b) => pos(a) - pos(b)).forEach(k => {
+    const g = (cfgApps[k] && cfgApps[k].group) || APPS[k].group || 'Other';
+    (groups[g] = groups[g] || []).push(k);
+  });
+  const go = (CFG && Array.isArray(CFG.groups) && CFG.groups.length) ? CFG.groups : GROUP_ORDER;
+  order = Object.keys(groups).sort((a, b) => {
+    const ia = go.indexOf(a), ib = go.indexOf(b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b);
+  });
+  if (cat && !groups[cat]) cat = '';
+}
 try { cat = new URLSearchParams(location.search).get('cat') || localStorage.getItem('tools-cat') || ''; } catch (e) {}
-if (cat && !groups[cat]) cat = '';
+layout();
 
 function render() {
   const q = document.getElementById('q').value.trim().toLowerCase();
-  const total = Object.keys(APPS).length;
+  const total = order.reduce((n, g) => n + groups[g].length, 0);
   document.getElementById('cats').innerHTML =
     '<button data-c="" class="' + (cat ? '' : 'on') + '">All<small>' + total + '</small></button>' +
     order.map(g => '<button data-c="' + esc(g) + '" class="' + (cat === g ? 'on' : '') + '">' + esc(g) + '<small>' + groups[g].length + '</small></button>').join('');
@@ -67,5 +84,16 @@ document.getElementById('cats').addEventListener('click', e => {
 });
 document.getElementById('q').addEventListener('input', render);
 render();
+// Fetch the current layout; on any problem keep what's shown (built-in or last saved layout).
+fetch('/api/launcher', {
+  method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ fn: 'launcherConfig', args: [] }),
+}).then(r => r.ok ? r.json() : null).then(d => {
+  const c = d && d.ok && d.result;
+  if (!c || typeof c.apps !== 'object' || !Array.isArray(c.groups)) return;
+  CFG = c;
+  try { localStorage.setItem('tools-layout', JSON.stringify(c)); } catch (e) {}
+  layout(); render();
+}).catch(() => {});
 </script>
 </body></html>
