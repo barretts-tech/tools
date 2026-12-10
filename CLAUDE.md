@@ -21,7 +21,7 @@ Moving an app off Apps Script hosting (done: intake, service, co, time, punch, f
 ## Adding an app
 1. Add one entry to `apps.js`: key, `group`, `name`, `short` (Home Screen label, about 12 characters), `url` (`/<key>/` for apps hosted here; otherwise the deployment's `/exec` link plus any `?app=` parameter, never a googleusercontent link), `blurb`.
 2. For an app still on Apps Script, copy an existing launcher folder (e.g. `time/`) to a folder named with the new key, and change the key and title in its `index.html`.
-3. Groups so far: Projects, Service, Office, HR. Reuse one before adding a new group. Groups show as categories on the tools page (filter buttons, in the order in `GROUP_ORDER` in index.html; unlisted groups go last).
+3. Groups so far: Projects, Service, Office, HR. Reuse one before adding a new group. John sets the layout (each app's group, order and Show Y/N, plus the order of the groups) in the Launcher tab of Barrett's Tool Registry. The page reads it from `/api/launcher` (`launcherConfig` in D-Tools Automation, cached 5 minutes) and keeps the last copy in the browser. The `group` in `apps.js` and `GROUP_ORDER` in index.html are only the fallback when the tab can't be read, and the group a new app uses until John gives it a row. Tell John to add a row for every new app.
 4. Push to `main`. Cloudflare (and GitHub Pages, while it's on) publishes in about a minute.
 
 ## Rules
