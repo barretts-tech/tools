@@ -1,7 +1,7 @@
 // Feedback button for barrettsapps.tech: the launcher page (index.html loads this file) and every app
 // hosted here (gs.js loads it). Adds a "Feedback" button to the end of the page's .app-header and opens a
 // short form: type, message, up to 3 pictures (picked, or pasted on a computer). Sends to /api/launcher ->
-// feedbackSubmit in D-Tools Automation (Feedback.gs), which emails John (reply-to = sender) and logs a row
+// feedbackSubmit in D-Tools Automation (Feedback.gs), which emails the Feedback list (reply-to = sender) and logs a row
 // on the Feedback tab of the Tool Registry. The app, page, device and recent page errors go along automatically.
 (function () {
   if (window.BT_FEEDBACK) return;
@@ -77,7 +77,7 @@
     box.className = 'bt-fb-wrap';
     box.innerHTML =
       '<div class="bt-fb" role="dialog" aria-modal="true" aria-labelledby="bt-fb-h">' +
-      '<h2 id="bt-fb-h">Send feedback</h2><p class="sub">Goes to John. Which app you\'re in and your device are added for you.</p>' +
+      '<h2 id="bt-fb-h">Send feedback</h2><p class="sub">Goes to the team that looks after these tools. Which app you\'re in and your device are added for you.</p>' +
       '<div class="seg">' + TYPES.map(function (t) { return '<button type="button" data-t="' + t + '"' + (t === type ? ' class="on"' : '') + '>' + t + '</button>'; }).join('') + '</div>' +
       '<textarea id="bt-fb-msg" placeholder="What happened, or what would help?" maxlength="5000"></textarea>' +
       '<div class="pics" id="bt-fb-pics"></div>' +
@@ -181,7 +181,7 @@
     }).then(function (d) {
       if (!d.ok) throw new Error(d.error || 'Something went wrong. Try again.');
       busy = false; pics = []; window.BT_FB_DRAFT = ''; type = 'Problem';
-      box.querySelector('.bt-fb').innerHTML = '<h2>Thanks!</h2><p class="sub" style="margin-bottom:0">John got your feedback and can reply by email.</p>' +
+      box.querySelector('.bt-fb').innerHTML = '<h2>Thanks!</h2><p class="sub" style="margin-bottom:0">Your feedback was sent. We may follow up by email.</p>' +
         '<div class="row"><button type="button" class="send">Done</button></div>';
       box.querySelector('.send').addEventListener('click', close);
     }).catch(function (err) {
