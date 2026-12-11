@@ -18,6 +18,7 @@ const APPS = {
   plan: { group: 'Projects', name: 'Project Planning', short: 'Planning', url: '/plan/', blurb: 'Key dates, phase blocks and events for each project, built from D-Tools hours.' },
   lutron: { group: 'Projects', name: 'Lumaris and Rania Tape Calculator', short: 'Tape Calc', url: '/lutron/', blurb: 'Check Lutron Lumaris and Rania tape light runs, wire and power interface load.' },
   tapewire: { group: 'Lighting', name: 'Tape Light Wiring Calculator', short: 'Tape Wiring', url: '/tapewire/', blurb: 'Size wire for two-wire tape light runs from the tape models sheet.' },
+  commute: { group: 'HR', name: 'Commute Review', short: 'Commute', url: '/commute/', restricted: true, blurb: 'Nightly QuickBooks Time commute deductions: flagged days, re-runs, commute minutes and Preview/Live.' },
   timeoff: { group: 'HR', name: 'Time Off', short: 'Time Off', url: '/timeoff/', blurb: 'Request PTO and other time off, see your balance, and approve requests for your team.' },
   feedback: { group: 'Admin', name: 'Feedback Log', short: 'Feedback', url: 'https://docs.google.com/spreadsheets/d/1Nq0mLuZJkyPJZvXEhkqYkqg7ZhIE5wLMQ7Xa6WemTJs/edit#gid=292216408', restricted: true, blurb: 'Everything sent with the Feedback button: who, which app, what, and its status.' },
 };
