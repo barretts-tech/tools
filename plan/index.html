@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Served from barrettsapps.tech. Source: Project Planning Apps Script, Index.html (scriptbackup/project-planning); keep the two in step. -->
+<meta name="apple-mobile-web-app-title" content="Planning">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.png">
+<script>window.GS_APP = 'plan';</script>
+<script src="/gs.js"></script>
+<base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project Planning</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&display=swap');
+:root {
+  --brand-green: #BAD80A; --brand-green-hover: #A6C108; --brand-green-ink: #4F5C00; --brand-black: #181717; --on-green: #181717;
+  --bg: #F7F7F5; --surface: #FFFFFF; --surface-alt: #EFEFEC; --border: #DDDCD8; --text: #181717; --text-muted: #5C5A5A;
+  --accent-text: var(--brand-green-ink); --success: #2E7D32; --warning: #B26A00; --danger: #C62828; --info: #1F5FA8;
+  --font-heading: 'Exo 2', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --radius: 8px; --radius-sm: 4px; --shadow: 0 1px 3px rgba(24,23,23,.08), 0 4px 12px rgba(24,23,23,.06);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#121111; --surface:#1E1D1D; --surface-alt:#2A2828; --border:#3A3838; --text:#F2F2F0; --text-muted:#B5B2B2;
+    --accent-text: var(--brand-green); --success:#66BB6A; --warning:#FFB74D; --danger:#EF5350; --info:#64A8F0; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.45; padding-bottom: 90px; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 600; line-height: 1.2; margin: 0 0 .5em; }
+h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
+a { color: var(--accent-text); }
+.app-header { background: var(--brand-black); color: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 3px solid var(--brand-green); position: sticky; top: 0; z-index: 10; }
+.app-header img { height: 30px; width: auto; display: block; }
+.app-header .app-title { font-family: var(--font-heading); font-weight: 600; font-size: 1.1rem; color: #fff; }
+main { max-width: 760px; margin: 0 auto; padding: 14px 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; margin-bottom: 12px; }
+.btn { font: 600 .95rem var(--font-body); border-radius: var(--radius); padding: 10px 16px; min-height: 44px; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--brand-green); color: var(--on-green); }
+.btn-primary:hover { background: var(--brand-green-hover); }
+.btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-danger { background: transparent; color: var(--danger); border-color: var(--border); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-sm { min-height: 36px; padding: 6px 10px; font-size: .85rem; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--brand-green); outline-offset: 2px; }
+label { display: block; font-weight: 600; font-size: .82rem; margin-bottom: 3px; color: var(--text-muted); }
+input, select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 10px; min-height: 44px; }
+input[type=checkbox] { width: 22px; height: 22px; min-height: 0; accent-color: var(--brand-green-ink); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row > .f { flex: 1 1 120px; min-width: 0; }
+.row > .f2 { flex: 2 1 200px; min-width: 0; }
+.row > .fs { flex: 0 1 90px; min-width: 0; }
+.muted { color: var(--text-muted); font-size: .9rem; }
+.small { font-size: .82rem; }
+.badge { display: inline-block; background: var(--brand-green); color: var(--on-green); font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.badge.grey { background: var(--surface-alt); color: var(--text); }
+.badge.warn { background: #FFE9C7; color: #5A3700; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; margin: 0 0 12px; border-bottom: 1px solid var(--border); }
+.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 12px; font: 600 .95rem var(--font-body); color: var(--text-muted); min-height: 44px; cursor: pointer; white-space: nowrap; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--brand-green); }
+.list-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.list-item:last-child { border-bottom: 0; }
+.kd { display: grid; grid-template-columns: 1fr 150px 44px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.kd .name { font-weight: 600; font-size: .95rem; }
+.kd .cat { font-size: .75rem; color: var(--text-muted); }
+.kd .conf { display: flex; flex-direction: column; align-items: center; font-size: .65rem; color: var(--text-muted); }
+.block { border-left: 4px solid var(--brand-green); }
+.block.si { border-left-color: var(--info); }
+.calc { font-size: .9rem; margin-top: 6px; }
+.calc b { font-size: 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px dashed var(--brand-green-ink); background: transparent; color: var(--accent-text); border-radius: 999px; padding: 6px 12px; font: 600 .85rem var(--font-body); min-height: 36px; cursor: pointer; }
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; z-index: 9; }
+.savebar .btn { flex: 1 1 auto; max-width: 360px; }
+.msg { padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 12px; font-size: .92rem; }
+.msg.err { background: #FDECEA; color: #7A1C14; }
+.msg.ok { background: #EEF6D0; color: #3B4500; }
+.msg.info { background: var(--surface-alt); color: var(--text); }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); border-bottom: 2px solid var(--brand-green); padding: 6px; }
+td { border-bottom: 1px solid var(--border); padding: 6px; vertical-align: middle; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.prod { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.prod .top { display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; }
+.prod select { margin-top: 4px; min-height: 38px; padding: 6px 8px; font-size: .9rem; }
+.shift-item { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.hidden { display: none !important; }
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--brand-green-ink); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 420px) { .kd { grid-template-columns: 1fr 132px 40px; } }
+</style>
+</head>
+<body>
+<header class="app-header"><img src="data:image/png;base64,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" alt="Barrett's"><span class="app-title" id="title">Project Planning</span></header>
+<main>
+  <div id="msg"></div>
+
+  <!-- Project list -->
+  <section id="v-home" class="hidden">
+    <div class="row" style="align-items:center;margin-bottom:10px">
+      <h2 class="f" style="margin:0">Projects in planning</h2>
+      <button class="btn btn-primary" onclick="showNew()">New project</button>
+    </div>
+    <input id="homeFilter" placeholder="Search number or client" oninput="renderHome()" style="margin-bottom:10px">
+    <div class="card" id="homeList"></div>
+  </section>
+
+  <!-- New project -->
+  <section id="v-new" class="hidden">
+    <button class="btn btn-secondary btn-sm" onclick="showHome()">‹ Projects</button>
+    <h2 style="margin-top:12px">New project</h2>
+    <div class="card">
+      <label for="newSearch">D-Tools project</label>
+      <input id="newSearch" placeholder="Search number, client or name" oninput="renderOpen()">
+      <div id="openList" style="max-height:300px;overflow:auto;margin-top:6px"></div>
+      <div id="newPicked" class="msg info hidden"></div>
+      <div class="row" style="margin-top:10px">
+        <div class="f2"><label for="newType">Project type</label><select id="newType"></select></div>
+        <div class="f"><label for="newHpd">Hrs/tech/day</label><input id="newHpd" type="number" step="0.5" min="1" max="12" placeholder="Default"></div>
+      </div>
+      <p class="muted small">Builds the project sheet from the D-Tools products. Phase combining is set from the project type; you can change it after.</p>
+      <button class="btn btn-primary" id="btnCreate" onclick="createProject()" style="width:100%">Build from D-Tools</button>
+    </div>
+  </section>
+
+  <!-- Project -->
+  <section id="v-proj" class="hidden">
+    <button class="btn btn-secondary btn-sm" onclick="showHome()">‹ Projects</button>
+    <h2 style="margin:12px 0 2px" id="pTitle"></h2>
+    <div class="muted small" id="pSub" style="margin-bottom:10px"></div>
+    <nav class="tabs">
+      <button data-t="plan" onclick="tab('plan')">Plan</button>
+      <button data-t="hours" onclick="tab('hours')">Phase hours</button>
+      <button data-t="shift" onclick="tab('shift')">Shift schedule</button>
+      <button data-t="settings" onclick="tab('settings')">Project</button>
+    </nav>
+
+    <!-- Plan tab -->
+    <div id="t-plan" class="hidden">
+      <div id="hoursNote"></div>
+      <div class="card">
+        <h3>Key dates</h3>
+        <div id="kdList"></div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="addCustomDate()">+ Custom date</button>
+      </div>
+      <div class="card">
+        <h3>Phase blocks</h3>
+        <div id="sugg" class="chips" style="margin-bottom:8px"></div>
+        <div id="blockList"></div>
+        <button class="btn btn-secondary btn-sm" onclick="addBlock()">+ Phase block</button>
+      </div>
+      <div class="card">
+        <h3>Events</h3>
+        <p class="muted small" style="margin-top:0">One-off things like a site meeting, inspection or delivery.</p>
+        <div id="eventList"></div>
+        <button class="btn btn-secondary btn-sm" onclick="addEvent()">+ Event</button>
+      </div>
+    </div>
+
+    <!-- Phase hours tab -->
+    <div id="t-hours" class="hidden">
+      <div class="card">
+        <div class="row" style="align-items:center">
+          <h3 class="f" style="margin:0">Planning blocks</h3>
+          <button class="btn btn-secondary btn-sm" id="btnRefresh" onclick="refreshProducts()">Refresh from D-Tools</button>
+        </div>
+        <div class="muted small" id="syncNote"></div>
+        <table style="margin-top:8px"><thead><tr><th>Block</th><th>Team</th><th class="num">Hours</th></tr></thead><tbody id="blkTable"></tbody></table>
+        <div class="muted small" id="checkNote" style="margin-top:6px"></div>
+      </div>
+      <div class="card">
+        <h3>Combine phases</h3>
+        <p class="muted small" style="margin-top:0">Plan a phase inside another, e.g. Rough-In A, Trim and Finish as Install on a retrofit.</p>
+        <table><thead><tr><th>Phase</th><th class="num">Hours</th><th>Plan as</th></tr></thead><tbody id="phTable"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Move product lines</h3>
+        <p class="muted small" style="margin-top:0">Move rack items to Rack Build, or second-trip items to Rough-In B.</p>
+        <div class="row">
+          <div class="f2"><input id="prodFilter" placeholder="Search product or location" oninput="renderProducts()"></div>
+          <div class="f"><select id="prodPhase" onchange="renderProducts()"></select></div>
+        </div>
+        <div id="prodList" style="margin-top:6px"></div>
+      </div>
+    </div>
+
+    <!-- Shift tab -->
+    <div id="t-shift" class="hidden">
+      <div class="card">
+        <h3>Shift the schedule</h3>
+        <p class="muted small" style="margin-top:0">Moves every key date, phase block and event on or after a date by a number of workdays (skips weekends and holidays). Use a negative number to pull in.</p>
+        <label for="shiftKd">Starting from a key date</label>
+        <select id="shiftKd" onchange="if(this.value) val('shiftFrom', this.value)"></select>
+        <div class="row" style="margin-top:8px">
+          <div class="f"><label for="shiftFrom">Or from date</label><input id="shiftFrom" type="date"></div>
+          <div class="fs"><label for="shiftDays">Workdays</label><input id="shiftDays" type="number" step="1" value="5"></div>
+        </div>
+        <button class="btn btn-secondary" style="margin-top:10px;width:100%" onclick="previewShift()">Preview</button>
+      </div>
+      <div class="card hidden" id="shiftPreview">
+        <h3>What moves</h3>
+        <p class="muted small" style="margin-top:0">Confirmed items are left unticked. Tick them if they should move too.</p>
+        <div id="shiftList"></div>
+      </div>
+    </div>
+
+    <!-- Project settings tab -->
+    <div id="t-settings" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div class="f"><label for="setType">Project type</label><select id="setType"></select></div>
+          <div class="f"><label for="setStatus">Status</label><select id="setStatus"><option>Planning</option><option>Active</option><option>On Hold</option><option>Complete</option></select></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <div class="f"><label for="setHpd">Hrs/tech/day for this project</label><input id="setHpd" type="number" step="0.5" min="1" max="12" placeholder="Default"></div>
+          <div class="f"><label for="setLead">Lead tech</label><select id="setLead"></select></div>
+        </div>
+        <p class="muted small">Hours per day fills new phase blocks. Blocks already saved keep their own number. Changing the type doesn't change the phase combining already set.</p>
+        <button class="btn btn-primary" style="width:100%" onclick="saveProject()">Save project</button>
+        <p style="margin-bottom:0"><a id="sheetLink" target="_blank">Open the project sheet</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="loading" class="muted" style="padding:20px 4px"><span class="spinner"></span>Loading…</div>
+</main>
+
+<div class="savebar hidden" id="savebar">
+  <button class="btn btn-primary" id="btnSave" onclick="saveCurrent()">Save</button>
+</div>
+
+<script>
+/* ---------- state ---------- */
+var S = { init: null, open: null, picked: null, number: '', plan: null, ph: null, tab: 'plan', dirty: false, phEdits: { planAs: {}, overrides: {} }, deleted: { keyDates: [], blocks: [], events: [] }, shift: null };
+
+function $(id) { return document.getElementById(id); }
+function val(id, v) { if (v === undefined) return $(id).value; $(id).value = v; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function show(id) { ['v-home', 'v-new', 'v-proj', 'loading'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); }
+function msg(text, kind) { $('msg').innerHTML = text ? '<div class="msg ' + (kind || 'info') + '">' + esc(text) + '</div>' : ''; if (text) window.scrollTo(0, 0); }
+function run(fn, args, ok, busyBtn) {
+  if (busyBtn) { busyBtn.disabled = true; busyBtn.dataset.t = busyBtn.textContent; busyBtn.innerHTML = '<span class="spinner"></span>Working…'; }
+  var done = function () { if (busyBtn) { busyBtn.disabled = false; busyBtn.textContent = busyBtn.dataset.t; } };
+  var r = google.script.run.withSuccessHandler(function (x) { done(); ok(x); }).withFailureHandler(function (e) { done(); msg(e && e.message || String(e), 'err'); });
+  r[fn].apply(r, args || []);
+}
+function opts(list, cur, blank) {
+  return (blank !== undefined ? '<option value="">' + esc(blank) + '</option>' : '') + list.map(function (o) {
+    var v = typeof o === 'string' ? o : o.value, l = typeof o === 'string' ? o : o.label;
+    return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>';
+  }).join('');
+}
+function markDirty() { S.dirty = true; }
+window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- workday math (same as Plan.gs) ---------- */
+function d0(ymd) { var p = ymd.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function isWorkday(s) { var d = d0(s).getDay(); return d !== 0 && d !== 6 && (S.plan ? S.plan.lists.holidays : []).indexOf(s) === -1; }
+function addWorkdays(s, n) {
+  if (!s || !n) return s; var d = d0(s), step = n > 0 ? 1 : -1, left = Math.abs(n);
+  while (left > 0) { d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + step, 12); if (isWorkday(ymd(d))) left--; }
+  return ymd(d);
+}
+function nice(s) { if (!s) return ''; var d = d0(s); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate(); }
+function calcDays(b) {
+  var h = +b.hours || 0, t = +b.techs || 0, hpd = +b.hrsPerDay || 0, buf = b.buffer === '' || b.buffer == null ? 0 : +b.buffer;
+  if (!h || !t || !hpd) return 0; return Math.max(1, Math.ceil(h / (t * hpd) * (1 + buf)));
+}
+function blockEnd(b) { var days = +b.overrideDays || calcDays(b); return b.start && days ? addWorkdays(b.start, days - 1) : ''; }
+
+/* ---------- home ---------- */
+function start() {
+  run('planInit', [], function (r) {
+    S.init = r;
+    var q = new URLSearchParams(location.search).get('p');
+    if (q && r.projects.some(function (p) { return p.number === q; })) openProject(q); else showHome();
+  });
+}
+function showHome() {
+  if (S.dirty && !confirm('You have unsaved changes. Leave without saving?')) return;
+  S.dirty = false; msg(''); $('savebar').classList.add('hidden'); $('title').textContent = 'Project Planning';
+  history.replaceState(null, '', location.pathname);
+  show('loading');
+  run('planInit', [], function (r) { S.init = r; renderHome(); show('v-home'); });
+}
+function renderHome() {
+  var f = val('homeFilter').toLowerCase();
+  var list = S.init.projects.filter(function (p) { return !f || (p.number + ' ' + p.client).toLowerCase().indexOf(f) !== -1; });
+  $('homeList').innerHTML = list.length ? list.map(function (p) {
+    return '<div class="list-item" onclick="openProject(\'' + esc(p.number) + '\')"><div><b>' + esc(p.number) + ' ' + esc(p.client) + '</b><div class="muted small">' +
+      esc([p.type, p.pm].filter(Boolean).join(' · ')) + (p.nextDate ? '<br>Next: ' + esc(p.nextDate) : '') + '</div></div><span class="badge ' +
+      (p.status === 'Active' ? '' : 'grey') + '">' + esc(p.status || '') + '</span></div>';
+  }).join('') : '<p class="muted" style="margin:0">No projects yet. Tap New project to add one from D-Tools.</p>';
+}
+
+/* ---------- new project ---------- */
+function showNew() {
+  msg(''); S.picked = null; $('newPicked').classList.add('hidden'); val('newSearch', ''); val('newHpd', '');
+  $('newType').innerHTML = opts(S.init.projectTypes, '', 'Pick a type');
+  $('openList').innerHTML = '<div class="muted small"><span class="spinner"></span>Loading D-Tools projects…</div>';
+  show('v-new');
+  run('planOpenProjects', [], function (r) { S.open = r; renderOpen(); });
+}
+function renderOpen() {
+  if (!S.open) return;
+  var f = val('newSearch').toLowerCase();
+  var list = S.open.filter(function (p) { return !f || (p.number + ' ' + p.client + ' ' + p.name).toLowerCase().indexOf(f) !== -1; }).slice(0, 40);
+  $('openList').innerHTML = list.map(function (p) {
+    return '<div class="list-item" onclick="pickOpen(\'' + esc(p.number) + '\')"><div><b>' + esc(p.number) + ' ' + esc(p.client) + '</b><div class="muted small">' + esc(p.name) + (p.pm ? ' · ' + esc(p.pm) : '') + '</div></div><span class="muted small">' + esc(p.stage) + '</span></div>';
+  }).join('') || '<p class="muted small">No open D-Tools projects match.</p>';
+}
+function pickOpen(n) {
+  var p = S.open.find(function (x) { return x.number === n; }); S.picked = p;
+  $('newPicked').innerHTML = 'Selected: <b>' + esc(p.number + ' ' + p.client) + '</b> ' + esc(p.name);
+  $('newPicked').classList.remove('hidden'); $('openList').innerHTML = '';
+  if (/small/i.test(p.stage) && S.init.projectTypes.indexOf('Small Project') !== -1) val('newType', 'Small Project');
+}
+function createProject() {
+  if (!S.picked) return msg('Pick a D-Tools project first.', 'err');
+  if (!val('newType')) return msg('Pick a project type.', 'err');
+  run('planCreateProject', [{ number: S.picked.number, type: val('newType'), hrsPerDay: val('newHpd') }], function (r) {
+    msg('Built ' + r.number + ': ' + r.lines + ' product lines, ' + r.hours + ' labor hours. Check the phase hours, then set dates.', 'ok');
+    openProject(r.number, 'hours', true);
+  }, $('btnCreate'));
+}
+
+/* ---------- project ---------- */
+function openProject(n, t, keepMsg) {
+  if (!keepMsg) msg('');
+  S.number = n; S.dirty = false; S.deleted = { keyDates: [], blocks: [], events: [] };
+  history.replaceState(null, '', '?p=' + encodeURIComponent(n));
+  show('loading');
+  run('planGetPlan', [n], function (r) { S.plan = r; renderProjectHead(); tab(t || 'plan'); show('v-proj'); });
+}
+function renderProjectHead() {
+  var p = S.plan.project;
+  $('title').textContent = p.number;
+  $('pTitle').textContent = p.number + ' ' + p.client;
+  $('pSub').textContent = [p.type, p.status, p.pm].filter(Boolean).join(' · ');
+}
+function tab(t) {
+  if (S.dirty && t !== S.tab && !confirm('You have unsaved changes on this tab. Switch without saving?')) return;
+  if (t !== S.tab) S.dirty = false;
+  S.tab = t;
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+  ['plan', 'hours', 'shift', 'settings'].forEach(function (x) { $('t-' + x).classList.toggle('hidden', x !== t); });
+  $('savebar').classList.toggle('hidden', !(t === 'plan' || t === 'hours'));
+  $('btnSave').textContent = t === 'hours' ? 'Save phase hours' : 'Save plan';
+  if (t === 'plan') renderPlan();
+  if (t === 'hours') loadHours();
+  if (t === 'shift') renderShift();
+  if (t === 'settings') renderSettings();
+}
+function saveCurrent() { if (S.tab === 'plan') savePlan(); else if (S.tab === 'hours') saveHours(); }
+
+/* ---------- plan tab ---------- */
+function renderPlan() {
+  var P = S.plan;
+  $('hoursNote').innerHTML = P.hoursNote ? '<div class="msg info">' + esc(P.hoursNote) + '</div>' : '';
+  $('kdList').innerHTML = P.keyDates.map(function (k, i) {
+    return '<div class="kd"><div>' + (k.custom ? '<input value="' + esc(k.name) + '" placeholder="Date name" oninput="S.plan.keyDates[' + i + '].name=this.value;markDirty()">' : '<div class="name">' + esc(k.name) + '</div>') +
+      '<div class="cat">' + esc(k.category || '') + '</div></div>' +
+      '<input type="date" value="' + esc(k.date) + '" onchange="S.plan.keyDates[' + i + '].date=this.value;markDirty()">' +
+      '<label class="conf"><input type="checkbox"' + (k.status === 'Confirmed' ? ' checked' : '') + ' onchange="S.plan.keyDates[' + i + '].status=this.checked?\'Confirmed\':\'Tentative\';markDirty()">Conf.</label></div>';
+  }).join('');
+  // suggestions
+  var sug = P.suggestions.filter(function (s) { return s.hours - s.scheduledHours > 0.05; });
+  $('sugg').innerHTML = sug.length ? '<div class="muted small" style="width:100%">Tap to add a block with its hours:</div>' + sug.map(function (s) {
+    var left = Math.round((s.hours - s.scheduledHours) * 10) / 10;
+    return '<button class="chip" onclick="addBlockFrom(\'' + esc(s.phase) + '\')">+ ' + esc(s.phase) + ' · ' + left + ' hrs</button>';
+  }).join('') : '';
+  $('blockList').innerHTML = P.blocks.map(blockCard).join('') || '<p class="muted small">No phase blocks yet.</p>';
+  $('eventList').innerHTML = P.events.map(eventCard).join('') || '<p class="muted small">No events.</p>';
+}
+function blockCard(b, i) {
+  var phases = S.plan.lists.phases.map(function (p) { return p.name; });
+  var days = +b.overrideDays || calcDays(b), end = blockEnd(b);
+  var set = function (k, num) { return 'onchange="setBlock(' + i + ',\'' + k + '\',this.value' + (num ? ',1' : '') + ')"'; };
+  return '<div class="card block' + (b.team === 'System Integration' ? ' si' : '') + '" style="box-shadow:none">' +
+    '<div class="row"><div class="f2"><label>Phase</label><select ' + set('phase') + '>' + opts(phases, b.phase, 'Pick') + '</select></div>' +
+    '<div class="f"><label>Label</label><input value="' + esc(b.label) + '" placeholder="e.g. 1 of 2" ' + set('label') + '></div></div>' +
+    '<div class="row" style="margin-top:6px"><div class="f"><label>Team</label><select ' + set('team') + '>' + opts(S.plan.lists.teams, b.team, '') + '</select></div>' +
+    '<div class="fs"><label>Hours</label><input type="number" step="0.5" value="' + esc(b.hours) + '" ' + set('hours', 1) + '></div>' +
+    '<div class="fs"><label>Techs</label><input type="number" step="1" min="1" value="' + esc(b.techs) + '" ' + set('techs', 1) + '></div>' +
+    '<div class="fs"><label>Hrs/day</label><input type="number" step="0.5" value="' + esc(b.hrsPerDay) + '" ' + set('hrsPerDay', 1) + '></div></div>' +
+    '<div class="row" style="margin-top:6px"><div class="f"><label>Start</label><input type="date" value="' + esc(b.start) + '" ' + set('start') + '></div>' +
+    '<div class="fs"><label>Buffer %</label><input type="number" step="5" value="' + (b.buffer === '' ? '' : Math.round(b.buffer * 100)) + '" onchange="setBlock(' + i + ',\'buffer\',this.value===\'\'?\'\':this.value/100,1)"></div>' +
+    '<div class="fs"><label>Days</label><input type="number" step="1" min="1" value="' + esc(b.overrideDays) + '" placeholder="' + (calcDays(b) || '') + '" ' + set('overrideDays', 1) + '></div></div>' +
+    '<div class="calc">' + (days ? '<b>' + days + ' workday' + (days > 1 ? 's' : '') + '</b>' + (b.overrideDays ? ' (set by hand)' : ' (calculated)') : 'Enter hours, techs and hrs/day') +
+    (end ? ' · ends <b>' + nice(end) + '</b>' : '') + '</div>' +
+    '<div class="row" style="margin-top:8px;align-items:center"><label class="f" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox"' + (b.status === 'Confirmed' ? ' checked' : '') +
+    ' onchange="setBlock(' + i + ',\'status\',this.checked?\'Confirmed\':\'Tentative\')"> Confirmed</label>' +
+    '<button class="btn btn-danger btn-sm" onclick="removeBlock(' + i + ')">Remove</button></div></div>';
+}
+function setBlock(i, k, v, num) {
+  var b = S.plan.blocks[i];
+  b[k] = num ? (v === '' ? '' : +v) : v;
+  if (k === 'phase') { var p = S.plan.lists.phases.find(function (x) { return x.name === v; }); if (p) { b.phaseId = p.id; b.team = p.team || b.team; } }
+  markDirty(); renderPlan();
+}
+function newBlock(phase, hours) {
+  var p = S.plan.lists.phases.find(function (x) { return x.name === phase; }) || {};
+  var d = S.plan.defaults;
+  return { rowId: '', phaseId: p.id || '', phase: phase || '', label: '', team: p.team || '', hours: hours || '', techs: p.techs || d.techs, hrsPerDay: d.hrsPerDay, buffer: d.buffer, overrideDays: '', start: '', status: 'Tentative', notes: '' };
+}
+function addBlock() { S.plan.blocks.push(newBlock('', '')); markDirty(); renderPlan(); }
+function addBlockFrom(phase) {
+  var s = S.plan.suggestions.find(function (x) { return x.phase === phase; });
+  var b = newBlock(phase, Math.round((s.hours - s.scheduledHours) * 100) / 100);
+  b.team = s.team || b.team; b.techs = s.techs || b.techs;
+  S.plan.blocks.push(b); s.scheduledHours = s.hours; markDirty(); renderPlan();
+}
+function removeBlock(i) {
+  var b = S.plan.blocks[i]; if (!confirm('Remove ' + (b.phase || 'this block') + '?')) return;
+  if (b.rowId) S.deleted.blocks.push(b.rowId);
+  var s = S.plan.suggestions.find(function (x) { return x.phase === b.phase; }); if (s) s.scheduledHours = Math.max(0, s.scheduledHours - (+b.hours || 0));
+  S.plan.blocks.splice(i, 1); markDirty(); renderPlan();
+}
+function addCustomDate() { S.plan.keyDates.push({ rowId: '', keyDateId: 'CUSTOM', name: '', custom: true, category: 'Custom', date: '', status: 'Tentative', notes: '' }); markDirty(); renderPlan(); }
+
+function eventCard(e, i) {
+  var set = function (k, num) { return 'onchange="setEvent(' + i + ',\'' + k + '\',this.value' + (num ? ',1' : '') + ')"'; };
+  var techs = S.plan.lists.techs.filter(function (t) { return !e.team || t.team === e.team; });
+  var picked = e.techNames ? e.techNames.split(/,\s*/) : [];
+  return '<div class="card" style="box-shadow:none">' +
+    '<div class="row"><div class="f2"><label>Title</label><input value="' + esc(e.title) + '" ' + set('title') + '></div>' +
+    '<div class="f"><label>Type</label><select ' + set('type') + '>' + opts(S.plan.lists.eventTypes, e.type, '') + '</select></div></div>' +
+    '<div class="row" style="margin-top:6px"><div class="f"><label>Start</label><input type="date" value="' + esc(e.start) + '" ' + set('start') + '></div>' +
+    '<div class="f"><label>End</label><input type="date" value="' + esc(e.end) + '" ' + set('end') + '></div></div>' +
+    '<div class="row" style="margin-top:6px;align-items:end"><label class="f" style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox"' + (e.allDay ? ' checked' : '') + ' onchange="setEvent(' + i + ',\'allDay\',this.checked)"> All day</label>' +
+    (e.allDay ? '' : '<div class="fs"><label>From</label><input type="time" value="' + esc(e.startTime) + '" ' + set('startTime') + '></div><div class="fs"><label>To</label><input type="time" value="' + esc(e.endTime) + '" ' + set('endTime') + '></div>') + '</div>' +
+    '<div class="row" style="margin-top:6px"><div class="f"><label>Team</label><select ' + set('team') + '>' + opts(S.plan.lists.teams, e.team, 'None') + '</select></div>' +
+    '<div class="fs"><label>Techs</label><input type="number" min="0" step="1" value="' + esc(e.techs) + '" ' + set('techs', 1) + '></div></div>' +
+    (techs.length ? '<label style="margin-top:6px">Who (optional)</label><div class="chips">' + techs.map(function (t) {
+      var on = picked.indexOf(t.name) !== -1;
+      return '<label class="chip" style="border-style:solid;' + (on ? 'background:var(--brand-green);color:var(--on-green)' : '') + '"><input type="checkbox" class="hidden"' + (on ? ' checked' : '') + ' onchange="toggleTech(' + i + ',\'' + esc(t.name) + '\')">' + esc(t.name) + '</label>';
+    }).join('') + '</div>' : '') +
+    '<div class="row" style="margin-top:8px;align-items:center"><label class="f" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox"' + (e.blocks ? ' checked' : '') + ' onchange="setEvent(' + i + ',\'blocks\',this.checked)"> Takes these techs off other work</label>' +
+    '<button class="btn btn-danger btn-sm" onclick="removeEvent(' + i + ')">Remove</button></div></div>';
+}
+function setEvent(i, k, v, num) {
+  var e = S.plan.events[i]; e[k] = num ? (v === '' ? '' : +v) : v;
+  if (k === 'start' && (!e.end || e.end < v)) e.end = v;
+  markDirty(); renderPlan();
+}
+function toggleTech(i, name) {
+  var e = S.plan.events[i], list = e.techNames ? e.techNames.split(/,\s*/) : [];
+  var at = list.indexOf(name); if (at === -1) list.push(name); else list.splice(at, 1);
+  e.techNames = list.join(', '); if (!e.techs || e.techs < list.length) e.techs = list.length;
+  markDirty(); renderPlan();
+}
+function addEvent() { S.plan.events.push({ rowId: '', title: '', type: '', team: '', techs: '', techNames: '', start: '', end: '', allDay: true, startTime: '', endTime: '', blocks: false, notes: '' }); markDirty(); renderPlan(); }
+function removeEvent(i) { var e = S.plan.events[i]; if (!confirm('Remove ' + (e.title || 'this event') + '?')) return; if (e.rowId) S.deleted.events.push(e.rowId); S.plan.events.splice(i, 1); markDirty(); renderPlan(); }
+
+function savePlan() {
+  var P = S.plan;
+  var req = {
+    keyDates: P.keyDates.filter(function (k) { return k.rowId || k.date; }).map(function (k) { return { rowId: k.rowId, keyDateId: k.keyDateId, name: k.name, customName: k.custom ? k.name : '', date: k.date, status: k.status, notes: k.notes }; }),
+    blocks: P.blocks, events: P.events, deleted: S.deleted,
+  };
+  run('planSavePlan', [S.number, req], function (r) {
+    S.plan = r; S.dirty = false; S.deleted = { keyDates: [], blocks: [], events: [] };
+    msg('Plan saved.', 'ok'); renderProjectHead(); renderPlan();
+  }, $('btnSave'));
+}
+
+/* ---------- phase hours tab ---------- */
+function loadHours() {
+  $('blkTable').innerHTML = '<tr><td colspan="3" class="muted"><span class="spinner"></span>Loading…</td></tr>';
+  S.phEdits = { planAs: {}, overrides: {} };
+  run('planPhaseHours', [S.number], function (r) { S.ph = r; renderHours(); });
+}
+function renderHours() {
+  var R = S.ph;
+  $('syncNote').textContent = R.lastSynced ? 'Products from D-Tools, last pulled ' + R.lastSynced + '.' : '';
+  $('blkTable').innerHTML = R.blocks.map(function (b) { return '<tr><td>' + esc(b.name) + '</td><td>' + esc(b.team) + '</td><td class="num">' + b.hours + '</td></tr>'; }).join('') ||
+    '<tr><td colspan="3" class="muted">No hours yet.</td></tr>';
+  $('checkNote').textContent = 'Total ' + R.checks.total + ' labor hrs' + (R.checks.unplanned ? ', ' + R.checks.unplanned + ' not in a planning phase (e.g. no phase in D-Tools).' : '.');
+  var names = R.phases.map(function (p) { return p.name; });
+  $('phTable').innerHTML = R.phases.map(function (p) {
+    var cur = p.name in S.phEdits.planAs ? S.phEdits.planAs[p.name] : p.planAs;
+    return '<tr><td>' + esc(p.name) + '<div class="muted small">' + esc(p.team) + '</div></td><td class="num">' + p.hours + '</td><td><select onchange="S.phEdits.planAs[\'' + esc(p.name) + '\']=this.value;markDirty()">' +
+      opts(names.filter(function (n) { return n !== p.name; }), cur, 'Itself') + '</select></td></tr>';
+  }).join('');
+  var used = {}; R.products.forEach(function (x) { used[x.planning] = true; });
+  $('prodPhase').innerHTML = opts(Object.keys(used).sort(), val('prodPhase') || '', 'All phases');
+  renderProducts();
+}
+function renderProducts() {
+  var R = S.ph; if (!R) return;
+  var f = val('prodFilter').toLowerCase(), ph = val('prodPhase');
+  var names = R.phases.map(function (p) { return p.name; });
+  var list = R.products.filter(function (x) { return (!f || (x.name + ' ' + x.location).toLowerCase().indexOf(f) !== -1) && (!ph || x.planning === ph); });
+  var more = list.length > 150 ? '<p class="muted small">Showing 150 of ' + list.length + '. Search to narrow it down.</p>' : '';
+  $('prodList').innerHTML = list.slice(0, 150).map(function (x) {
+    var cur = x.id in S.phEdits.overrides ? S.phEdits.overrides[x.id] : x.override;
+    return '<div class="prod"><div class="top"><span><b>' + esc(x.name) + '</b><br><span class="muted small">' + esc(x.location) + ' · ' + esc(x.phase || 'no phase') + (x.laborType ? ' · ' + esc(x.laborType) + ' labor' : '') + '</span></span><span class="num">' + x.hours + ' h</span></div>' +
+      '<select onchange="S.phEdits.overrides[\'' + esc(x.id) + '\']=this.value;markDirty()">' + opts(names, cur, 'Default (' + (x.override ? 'see sheet' : x.planning) + ')') + '</select></div>';
+  }).join('') + more || '<p class="muted small">No product lines with labor.</p>';
+}
+function saveHours() {
+  run('planSavePhaseHours', [S.number, S.phEdits], function (r) {
+    S.ph = r; S.phEdits = { planAs: {}, overrides: {} }; S.dirty = false; msg('Phase hours saved.', 'ok'); renderHours();
+    run('planGetPlan', [S.number], function (p) { S.plan = p; });
+  }, $('btnSave'));
+}
+function refreshProducts() {
+  if (S.dirty && !confirm('Refresh now? Unsaved changes on this tab will be lost.')) return;
+  run('planRefreshProducts', [S.number], function (r) {
+    S.dirty = false;
+    msg('Pulled from D-Tools: ' + r.lines + ' lines, ' + r.hours + ' labor hrs' + (r.added ? ', ' + r.added + ' new' : '') + (r.removed ? ', ' + r.removed + ' removed' : '') + '. Your overrides were kept.', 'ok');
+    loadHours();
+  }, $('btnRefresh'));
+}
+
+/* ---------- shift tab ---------- */
+function renderShift() {
+  var kds = S.plan.keyDates.filter(function (k) { return k.date; }).map(function (k) { return { value: k.date, label: k.name + ' (' + nice(k.date) + ')' }; });
+  $('shiftKd').innerHTML = opts(kds, '', 'Pick a key date');
+  $('shiftPreview').classList.add('hidden');
+}
+function previewShift() {
+  var from = val('shiftFrom'), n = +val('shiftDays');
+  if (!from) return msg('Pick the date the slip starts from.', 'err');
+  if (!n) return msg('Enter how many workdays to move.', 'err');
+  msg('');
+  run('planPreviewShift', [S.number, from, n], function (r) {
+    S.shift = r;
+    $('shiftList').innerHTML = r.items.length ? r.items.map(function (x, i) {
+      return '<label class="shift-item"><input type="checkbox" data-id="' + esc(x.rowId) + '"' + (x.confirmed ? '' : ' checked') + '><span><b>' + esc(x.label) + '</b><br><span class="muted small">' + esc(x.kind) +
+        (x.confirmed ? ' · <span class="badge warn">Confirmed: move it?</span>' : '') + '</span></span><span class="small" style="text-align:right">' + nice(x.date) + '<br>→ <b>' + nice(x.newDate) + '</b></span></label>';
+    }).join('') + '<button class="btn btn-primary" style="width:100%;margin-top:10px" id="btnShift" onclick="applyShift()">Move ticked items</button>' : '<p class="muted">Nothing dated on or after ' + nice(r.from) + '.</p>';
+    $('shiftPreview').classList.remove('hidden');
+  });
+}
+function applyShift() {
+  var ids = []; document.querySelectorAll('#shiftList input[type=checkbox]').forEach(function (c) { if (c.checked) ids.push(c.dataset.id); });
+  if (!ids.length) return msg('Nothing ticked.', 'err');
+  run('planApplyShift', [S.number, S.shift.from, S.shift.workdays, ids], function (r) {
+    S.plan = r.plan; msg('Moved ' + r.moved + ' items by ' + S.shift.workdays + ' workdays.', 'ok'); renderShift();
+  }, $('btnShift'));
+}
+
+/* ---------- project settings tab ---------- */
+function renderSettings() {
+  var p = S.plan.project;
+  $('setType').innerHTML = opts(S.plan.lists.projectTypes, p.type);
+  val('setStatus', p.status || 'Planning'); val('setHpd', p.hrsPerDay || '');
+  var leads = S.plan.lists.techs.filter(function (t) { return t.team === 'Projects'; }).map(function (t) { return t.name; });
+  $('setLead').innerHTML = opts(leads, p.leadTech, 'None');
+  $('sheetLink').href = p.sheetUrl;
+}
+function saveProject() {
+  run('planSaveProject', [S.number, { type: val('setType'), status: val('setStatus'), hrsPerDay: val('setHpd'), leadTech: val('setLead') }], function (r) {
+    S.plan = r; renderProjectHead(); msg('Project saved.', 'ok');
+  });
+}
+
+start();
+</script>
+</body>
+</html>

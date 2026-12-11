@@ -15,6 +15,7 @@ const APPS = {
   service: { group: 'Service', name: 'Service Request', short: 'Service', url: '/service/', blurb: 'Create a ProVision service ticket for Advanced Support.' },
   labels: { group: 'Projects', name: 'Project Staging Labels', short: 'Staging', url: '/labels/', blurb: 'Pick lists, pack slips and staging labels for a project\'s ready-to-order items.' },
   rooms: { group: 'Projects', name: 'Room List Builder', short: 'Room List', url: '/rooms/', blurb: 'Pull a project\'s rooms from D-Tools into a Room List sheet in the client folder.' },
+  plan: { group: 'Projects', name: 'Project Planning', short: 'Planning', url: '/plan/', blurb: 'Key dates, phase blocks and events for each project, built from D-Tools hours.' },
   lutron: { group: 'Projects', name: 'Lumaris and Rania Tape Calculator', short: 'Tape Calc', url: '/lutron/', blurb: 'Check Lutron Lumaris and Rania tape light runs, wire and power interface load.' },
   tapewire: { group: 'Lighting', name: 'Tape Light Wiring Calculator', short: 'Tape Wiring', url: '/tapewire/', blurb: 'Size wire for two-wire tape light runs from the tape models sheet.' },
   timeoff: { group: 'HR', name: 'Time Off', short: 'Time Off', url: '/timeoff/', blurb: 'Request PTO and other time off, see your balance, and approve requests for your team.' },
