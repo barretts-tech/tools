@@ -135,11 +135,11 @@ tr.bad td { background: var(--danger-bg); }
 
   <section class="card">
     <h2>Commute minutes</h2>
-    <p class="muted small">Normal one-way commute for each tech (from the Commute Times tab). Changes apply from the next run and are recorded on the Commute Changes tab. Only techs listed here are processed; a tech without a QB User ID is matched by name.</p>
+    <p class="muted small">Normal drive from home (morning) and drive home (evening) for each tech, from the Commute Times tab. A blank evening uses the morning minutes. Changes apply from the next run and are recorded on the Commute Changes tab. Only techs listed here are processed; a tech without a QB User ID is matched by name.</p>
     <div class="table-wrap minutes">
       <table>
-        <thead><tr><th>Tech</th><th>QB User ID</th><th class="num">Minutes</th></tr></thead>
-        <tbody id="techs"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+        <thead><tr><th>Tech</th><th>QB User ID</th><th class="num">Morning</th><th class="num">Evening</th></tr></thead>
+        <tbody id="techs"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
       </table>
     </div>
     <div class="row" style="margin-top:10px">
@@ -279,7 +279,7 @@ function renderLog(rows) {
       '<td><span class="tag ' + esc(tag) + '">' + esc(r.action) + '</span></td>' +
       '<td class="nw">' + esc(r.start) + (r.end ? '–' + esc(r.end) : '') + '</td>' +
       '<td class="num">' + esc(r.transitMin) + '</td>' +
-      '<td class="num">' + esc(r.commuteMin) + '</td>' +
+      '<td class="num nw">' + esc(r.commuteMin) + '</td>' +
       '<td class="nw">' + esc(r.transitNow) + '</td>' +
       '<td class="nw">' + esc(r.breakSpan) + '</td>' +
       '<td class="num">' + esc(r.deducted) + '</td>' +
@@ -322,18 +322,20 @@ function rerun(date, userId, who, btn) {
 }
 
 /* ---------- commute minutes ---------- */
+const val = v => (v == null ? '' : String(v));
 function renderTechs(techs) {
   state.techs = techs;
   $('rrTech').innerHTML = '<option value="">All techs</option>' +
     techs.filter(t => t.userId).map(t => '<option value="' + esc(t.userId) + '">' + esc(t.tech) + '</option>').join('');
+  const box = (t, i, side) => '<td class="num"><input type="number" min="0" max="150" step="1" inputmode="numeric" data-i="' + i +
+    '" data-side="' + side + '" value="' + val(t[side]) + '"' + (side === 'evening' ? ' placeholder="' + val(t.morning) + '"' : '') +
+    ' aria-label="' + (side === 'morning' ? 'Morning' : 'Evening') + ' minutes for ' + esc(t.tech) + '"></td>';
   $('techs').innerHTML = techs.length ? techs.map((t, i) =>
-    '<tr><td>' + esc(t.tech) + '</td><td class="muted">' + esc(t.userId || '—') + '</td>' +
-    '<td class="num"><input type="number" min="0" max="150" step="1" inputmode="numeric" data-i="' + i + '" value="' +
-    (t.minutes == null ? '' : t.minutes) + '" aria-label="Commute minutes for ' + esc(t.tech) + '"></td></tr>').join('')
-    : '<tr><td colspan="3" class="empty">No techs on the Commute Times tab.</td></tr>';
+    '<tr><td>' + esc(t.tech) + '</td><td class="muted">' + esc(t.userId || '—') + '</td>' + box(t, i, 'morning') + box(t, i, 'evening') + '</tr>').join('')
+    : '<tr><td colspan="4" class="empty">No techs on the Commute Times tab.</td></tr>';
   $('techs').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
     const t = state.techs[Number(inp.dataset.i)];
-    inp.classList.toggle('changed', inp.value !== (t.minutes == null ? '' : String(t.minutes)));
+    inp.classList.toggle('changed', inp.value !== val(t[inp.dataset.side]));
     $('saveBtn').disabled = !$('techs').querySelector('input.changed');
     setMsg($('saveMsg'), '');
   }));
@@ -341,17 +343,22 @@ function renderTechs(techs) {
 }
 
 $('saveBtn').addEventListener('click', () => {
-  const changes = [...$('techs').querySelectorAll('input.changed')].map(inp => {
-    const t = state.techs[Number(inp.dataset.i)];
-    return { row: t.row, tech: t.tech, minutes: inp.value === '' ? NaN : Number(inp.value) };
+  const rows = {};
+  $('techs').querySelectorAll('input.changed').forEach(inp => { rows[inp.dataset.i] = true; });
+  const num = v => (v === '' ? null : Number(v));
+  const changes = Object.keys(rows).map(i => {
+    const t = state.techs[Number(i)];
+    const get = side => num($('techs').querySelector('input[data-i="' + i + '"][data-side="' + side + '"]').value);
+    return { row: t.row, tech: t.tech, morning: get('morning'), evening: get('evening') };
   });
-  const bad = changes.find(c => !Number.isInteger(c.minutes) || c.minutes < 0 || c.minutes > 150);
-  if (bad) { setMsg($('saveMsg'), bad.tech + ': enter whole minutes from 0 to 150.', 'err'); return; }
+  const okMin = (v, blankOk) => (v == null ? blankOk : Number.isInteger(v) && v >= 0 && v <= 150);
+  const bad = changes.find(c => !okMin(c.morning, false) || !okMin(c.evening, true));
+  if (bad) { setMsg($('saveMsg'), bad.tech + ': enter whole minutes from 0 to 150 (evening may be blank).', 'err'); return; }
   $('saveBtn').disabled = true;
   setMsg($('saveMsg'), 'Saving…');
   run('commuteSaveMinutes', [changes], techs => {
     renderTechs(techs);
-    setMsg($('saveMsg'), 'Saved ' + changes.length + ' change' + (changes.length === 1 ? '' : 's') + '.', 'ok');
+    setMsg($('saveMsg'), 'Saved ' + changes.length + ' tech' + (changes.length === 1 ? '' : 's') + '.', 'ok');
   }, e => { $('saveBtn').disabled = false; setMsg($('saveMsg'), msgOf(e), 'err'); });
 });
 </script>
