@@ -91,7 +91,7 @@ tr.bad td { background: var(--danger-bg); }
 
   <div class="grid2" id="top">
     <section class="card">
-      <h2>Run status</h2>
+      <h2>Daily run</h2>
       <div class="status-line">Mode: <span id="mode" class="mode PREVIEW">…</span></div>
       <p class="muted small" id="modeHelp"></p>
       <button class="btn btn-secondary" id="modeBtn" disabled>…</button>
@@ -99,13 +99,18 @@ tr.bad td { background: var(--danger-bg); }
       <div class="status-line small" id="trigger"></div>
     </section>
 
-    <section class="card">
-      <h2>Re-run a day</h2>
-      <p class="muted small">After a missed punch is fixed in QuickBooks Time. Runs in the current mode. A morning or evening already changed by a live run is never changed again.</p>
+    <section class="card" id="runCard">
+      <h2>Run days by hand</h2>
+      <p class="muted small">Preview writes the log only. Apply changes QuickBooks Time. Both ignore the daily-run mode. A morning or evening already changed is never changed again, and an end that already has a Morning or Evening break punch (the old auto break or a hand edit) is skipped.</p>
       <div class="row">
-        <label class="f">Day<input type="date" id="rrDate"></label>
+        <label class="f">From<input type="date" id="rrFrom"></label>
+        <label class="f">To<input type="date" id="rrTo"></label>
         <label class="f">Tech<select id="rrTech"><option value="">All techs</option></select></label>
-        <button class="btn btn-primary" id="rrBtn">Run</button>
+        <label class="f">Ends<select id="rrEnds"><option value="both">Morning and evening</option><option value="AM">Morning only</option><option value="PM">Evening only</option></select></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-secondary" id="rrPreview">Preview</button>
+        <button class="btn btn-danger" id="rrApply">Apply to QuickBooks Time</button>
       </div>
       <div id="rrMsg" class="msg small"></div>
     </section>
@@ -182,7 +187,8 @@ run('commuteInit', [], d => {
   $('period').innerHTML = d.payPeriods.map((p, i) => '<option value="' + i + '">' + esc(p.label) + '</option>').join('') +
     '<option value="custom">Custom dates…</option>';
   $('from').value = d.payPeriods[0].start; $('to').value = d.payPeriods[0].end;
-  $('rrDate').value = d.yesterday; $('rrDate').max = d.yesterday;
+  $('rrFrom').value = d.yesterday; $('rrTo').value = d.yesterday;
+  $('rrFrom').max = d.yesterday; $('rrTo').max = d.yesterday;
   renderTechs(d.techs);
   loadLog();
 }, e => {
@@ -198,8 +204,8 @@ function renderMode(mode) {
   $('mode').className = 'mode ' + mode;
   $('mode').textContent = mode === 'LIVE' ? 'Live' : 'Preview';
   $('modeHelp').textContent = mode === 'LIVE'
-    ? 'Runs change timesheets in QuickBooks Time.'
-    : 'Runs only write the log. Nothing in QuickBooks Time changes.';
+    ? 'The 5 AM run changes timesheets in QuickBooks Time.'
+    : 'The 5 AM run (if installed) only writes the log. Nothing in QuickBooks Time changes.';
   $('modeBtn').disabled = false;
   $('modeBtn').className = 'btn ' + (mode === 'LIVE' ? 'btn-secondary' : 'btn-danger');
   $('modeBtn').textContent = mode === 'LIVE' ? 'Switch to Preview' : 'Switch to Live';
@@ -207,8 +213,8 @@ function renderMode(mode) {
 $('modeBtn').addEventListener('click', () => {
   const to = state.mode === 'LIVE' ? 'PREVIEW' : 'LIVE';
   const ask = to === 'LIVE'
-    ? 'Switch to Live?\n\nFrom the next run, commute time is moved onto Morning and Evening break punches in QuickBooks Time.\n\nTurn off the QuickBooks Time automatic morning break the same day, or techs get deducted twice.'
-    : 'Switch to Preview?\n\nRuns will only write the log. Changes already made stay in QuickBooks Time.';
+    ? 'Switch the daily run to Live?\n\nFrom the next 5 AM run, commute time is moved onto Morning and Evening break punches in QuickBooks Time.\n\nTurn off the QuickBooks Time automatic morning break the same day.'
+    : 'Switch the daily run to Preview?\n\nThe 5 AM run will only write the log. Changes already made stay in QuickBooks Time.';
   if (!confirm(ask)) return;
   $('modeBtn').disabled = true;
   run('commuteSetMode', [to], renderMode, e => { $('modeBtn').disabled = false; alert(msgOf(e)); });
@@ -216,9 +222,10 @@ $('modeBtn').addEventListener('click', () => {
 
 function renderLastRun(r) {
   if (!r) { $('lastRun').textContent = 'none yet'; return; }
-  $('lastRun').innerHTML = esc(fmtWhen(r.at)) + ' · ' + esc(r.by) + ' · ' + esc(r.mode === 'LIVE' ? 'Live' : 'Preview') +
-    ' · ' + esc(r.dates) + (r.tech ? ' (one tech)' : '') + '<br>' +
-    (r.ok ? '<span class="ok">OK</span> ' + esc(countsText(r.counts)) + (r.deducted ? ', ' + r.deducted + ' min deducted' : '')
+  $('lastRun').innerHTML = esc(fmtWhen(r.at)) + ' · ' + esc(r.by) + ' · ' + esc(r.mode === 'LIVE' ? 'Applied' : 'Preview') +
+    ' · ' + esc(r.dates) + (r.tech ? ' (one tech)' : '') + (r.sides && r.sides !== 'both' ? ' (' + esc(r.sides) + ' only)' : '') + '<br>' +
+    (r.ok ? '<span class="ok">OK</span> ' + esc(countsText(r.counts)) + (r.deducted ? ', ' + r.deducted + ' min deducted' : '') +
+            (r.stoppedBefore ? ' <span class="err">Stopped before ' + esc(r.stoppedBefore) + ' (time limit); run again from there.</span>' : '')
           : '<span class="err">Failed: ' + esc(r.error) + '</span>');
 }
 
@@ -287,36 +294,53 @@ function renderLog(rows) {
       '<td class="jc">' + esc([r.jobCode, r.serviceItem].filter(Boolean).join(' / ')) + '</td>' +
       '<td class="nw"><span class="mode ' + esc(r.mode) + '" style="font-size:.7rem">' + (r.mode === 'LIVE' ? 'Live' : 'Preview') + '</span>' +
         '<div class="prev">' + esc(fmtWhen(r.runTime)) + '</div></td>' +
-      '<td>' + (canRerun ? '<button class="btn btn-secondary btn-sm" data-rerun="' + i + '">Re-run</button>' : '') + '</td>' +
+      '<td>' + (canRerun ? '<button class="btn btn-secondary btn-sm" data-rerun="' + i + '">Run again</button>' : '') + '</td>' +
       '</tr>';
   }).join('');
+  // "Run again" on a log row fills the run box with that day, tech and end; you then pick Preview or Apply.
   $('log').querySelectorAll('[data-rerun]').forEach(b => b.addEventListener('click', () => {
     const r = rows[Number(b.dataset.rerun)];
-    rerun(r.date, r.userId, r.tech, b);
+    $('rrFrom').value = r.date; $('rrTo').value = r.date;
+    if (![...$('rrTech').options].some(o => o.value === r.userId)) {
+      $('rrTech').insertAdjacentHTML('beforeend', '<option value="' + esc(r.userId) + '">' + esc(r.tech) + '</option>');
+    }
+    $('rrTech').value = r.userId;
+    $('rrEnds').value = r.side === 'AM' || r.side === 'PM' ? r.side : 'both';
+    setMsg($('rrMsg'), 'Set to ' + r.tech + ', ' + fmtDay(r.date) + '. Preview it, or Apply once the punch is fixed.');
+    $('runCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
 }
 
-/* ---------- re-run ---------- */
-$('rrBtn').addEventListener('click', () => {
-  const opt = $('rrTech').selectedOptions[0];
-  rerun($('rrDate').value, $('rrTech').value, opt.value ? opt.textContent : 'all techs', $('rrBtn'));
-});
+/* ---------- run days by hand ---------- */
+$('rrFrom').addEventListener('change', () => { if (!$('rrTo').value || $('rrTo').value < $('rrFrom').value) $('rrTo').value = $('rrFrom').value; });
+$('rrPreview').addEventListener('click', () => runDays(false));
+$('rrApply').addEventListener('click', () => runDays(true));
 
-function rerun(date, userId, who, btn) {
-  if (!date) { setMsg($('rrMsg'), 'Pick a day.', 'err'); return; }
-  const live = state.mode === 'LIVE';
-  if (!confirm('Run ' + fmtDay(date) + ' for ' + who + ' in ' + (live ? 'LIVE mode? QuickBooks Time timesheets will change.' : 'Preview mode (log only)?'))) return;
-  btn.disabled = true;
-  setMsg($('rrMsg'), 'Running ' + fmtDay(date) + ' for ' + who + '…');
-  $('rrMsg').scrollIntoView({ block: 'nearest' });
-  run('commuteRerun', [date, userId || ''], res => {
-    btn.disabled = false;
+function runDays(apply) {
+  const from = $('rrFrom').value, to = $('rrTo').value || from;
+  if (!from) { setMsg($('rrMsg'), 'Pick a day.', 'err'); return; }
+  if (to < from) { setMsg($('rrMsg'), 'The To date is before the From date.', 'err'); return; }
+  const opt = $('rrTech').selectedOptions[0];
+  const who = opt.value ? opt.textContent : 'all techs';
+  const ends = $('rrEnds').value;
+  const endsText = ends === 'AM' ? 'mornings only' : ends === 'PM' ? 'evenings only' : 'mornings and evenings';
+  const days = from === to ? fmtDay(from) : fmtDay(from) + ' to ' + fmtDay(to);
+  if (apply && !confirm('Apply to QuickBooks Time?\n\n' + days + ', ' + who + ', ' + endsText + '.\n\nTimesheets will change. Flagged days are left alone.')) return;
+  $('rrPreview').disabled = $('rrApply').disabled = true;
+  setMsg($('rrMsg'), (apply ? 'Applying ' : 'Previewing ') + days + ' for ' + who + ', ' + endsText + '… (a long range can take a few minutes)');
+  run('commuteRun', [from, to, $('rrTech').value || '', ends, apply], res => {
+    $('rrPreview').disabled = $('rrApply').disabled = false;
     const s = res.summary;
-    setMsg($('rrMsg'), 'Done: ' + countsText(s.counts) + (s.deducted ? ', ' + s.deducted + ' min deducted' : '') + '.', 'ok');
+    setMsg($('rrMsg'), (apply ? 'Applied: ' : 'Preview: ') + countsText(s.counts) + (s.deducted ? ', ' + s.deducted + ' min deducted' : '') + '.' +
+      (s.stoppedBefore ? ' Stopped before ' + fmtDay(s.stoppedBefore) + ' (time limit): run again from there.' : ''), s.stoppedBefore ? 'err' : 'ok');
     renderLastRun(res.lastRun);
+    // Show the days just run in the log.
+    $('period').value = 'custom';
+    document.querySelectorAll('.custom').forEach(el => el.classList.remove('hidden'));
+    $('from').value = from; $('to').value = to;
     loadLog();
   }, e => {
-    btn.disabled = false;
+    $('rrPreview').disabled = $('rrApply').disabled = false;
     setMsg($('rrMsg'), msgOf(e), 'err');
   });
 }
