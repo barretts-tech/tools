@@ -19,4 +19,5 @@ const APPS = {
   lutron: { group: 'Projects', name: 'Lumaris and Rania Tape Calculator', short: 'Tape Calc', url: '/lutron/', blurb: 'Check Lutron Lumaris and Rania tape light runs, wire and power interface load.' },
   tapewire: { group: 'Lighting', name: 'Tape Light Wiring Calculator', short: 'Tape Wiring', url: '/tapewire/', blurb: 'Size wire for two-wire tape light runs from the tape models sheet.' },
   timeoff: { group: 'HR', name: 'Time Off', short: 'Time Off', url: '/timeoff/', blurb: 'Request PTO and other time off, see your balance, and approve requests for your team.' },
+  feedback: { group: 'Admin', name: 'Feedback Log', short: 'Feedback', url: 'https://docs.google.com/spreadsheets/d/1Nq0mLuZJkyPJZvXEhkqYkqg7ZhIE5wLMQ7Xa6WemTJs/edit#gid=292216408', restricted: true, blurb: 'Everything sent with the Feedback button: who, which app, what, and its status.' },
 };
