@@ -2,6 +2,17 @@
 // A page sets window.GS_APP = '<app key>' and loads this file; its existing calls like
 //   google.script.run.withSuccessHandler(ok).withFailureHandler(fail).someFunction(a, b)
 // then go to /api/<app key>, and the Worker forwards them to that app's Apps Script.
+// Recent page errors, sent with the Feedback form (feedback.js, loaded at the end of this file). Started here, before
+// the app's own scripts run, so errors while the page loads are caught too.
+(function () {
+  if (window.BT_ERRORS_HOOKED) return;
+  window.BT_ERRORS_HOOKED = true;
+  var errs = window.BT_ERRORS = window.BT_ERRORS || [];
+  var note = window.BT_NOTE_ERROR = function (t) { errs.push(new Date().toLocaleTimeString() + '  ' + t); if (errs.length > 20) errs.shift(); };
+  window.addEventListener('error', function (e) { note((e.message || 'Error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); });
+  window.addEventListener('unhandledrejection', function (e) { note('Unhandled: ' + (e.reason && e.reason.message || e.reason)); });
+})();
+
 (function () {
   function call(name, args, ok, fail) {
     fetch('/api/' + window.GS_APP, {
@@ -21,7 +32,10 @@
         // A network error here usually means the Cloudflare sign-in expired (the request was redirected to login).
         throw err instanceof TypeError ? new Error('Connection problem or expired sign-in. Refresh the page and try again.') : err;
       })
-      .catch(function (err) { if (fail) fail(err); else console.error(err); });
+      .catch(function (err) {
+        if (window.BT_NOTE_ERROR) window.BT_NOTE_ERROR('Server call ' + name + ' failed: ' + (err && err.message || err));
+        if (fail) fail(err); else console.error(err);
+      });
   }
 
   function runner(ok, fail) {
@@ -71,4 +85,12 @@
     header.insertBefore(a, header.firstChild);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+// Feedback button at the end of each app's header (feedback.js).
+(function () {
+  var s = document.createElement('script');
+  s.src = '/feedback.js';
+  s.defer = true;
+  document.head.appendChild(s);
 })();

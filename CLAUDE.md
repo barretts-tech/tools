@@ -18,6 +18,9 @@ Moving an app off Apps Script hosting (done: intake, service, co, time, punch, f
 - Changing an app's existing Apps Script deployment, or retiring its old link, breaks links: check with John first.
 - Never commit `.dev.vars` (local test secrets).
 
+## Feedback button
+`feedback.js` adds a "Feedback" button to the end of every `.app-header` (the launcher loads it directly; gs.js loads it for each app). It posts to `/api/launcher` -> `feedbackSubmit` in D-Tools Automation (`Feedback.gs`), which emails John (reply-to = sender, pictures attached) and logs a row on the Tool Registry's Feedback tab. gs.js also keeps the page's recent errors and failed server calls (`window.BT_ERRORS`), which go with the feedback. New apps get the button for free as long as they have an `.app-header`.
+
 ## Adding an app
 1. Add one entry to `apps.js`: key, `group`, `name`, `short` (Home Screen label, about 12 characters), `url` (`/<key>/` for apps hosted here; otherwise the deployment's `/exec` link plus any `?app=` parameter, never a googleusercontent link), `blurb`.
 2. For an app still on Apps Script, copy an existing launcher folder (e.g. `time/`) to a folder named with the new key, and change the key and title in its `index.html`.
