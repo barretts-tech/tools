@@ -209,15 +209,11 @@ body.mini .fullLink{display:block}
         <div id="longWarn" class="warn hide">This timer has been running a long time. If you forgot to stop it, enter when you stopped:
           <div class="row"><input type="time" id="stopAt" style="flex:1 1 40%"><button class="btn btn-primary" id="stopAtBtn">Stop at this time</button></div></div>
         <div class="row">
+          <button class="btn btn-primary hide" id="nextPomo">Start next session</button>
           <button class="btn btn-primary" id="stopBtn">Stop and save</button>
           <button class="btn btn-secondary" id="changeBtn">Change job or item</button>
           <button class="btn btn-danger" id="discardBtn">Discard</button>
         </div>
-      </div>
-      <div id="breakBox" class="hide">
-        <div class="muted" id="breakLabel">Break</div>
-        <div class="clock" id="breakClock">5:00</div>
-        <div class="row"><button class="btn btn-primary" id="nextPomo">Start next session</button><button class="btn btn-secondary" id="skipBreak">End break</button></div>
       </div>
       <div id="nowMsg"></div>
       <div id="pending" class="warn hide"></div>
@@ -252,7 +248,11 @@ body.mini .fullLink{display:block}
       <div class="seg" id="mode"><button data-v="timer" class="on">Timer</button><button data-v="pomodoro">Pomodoro</button><button data-v="manual">Enter time</button></div>
       <div id="manualWrap" class="hide">
         <label for="mDate">Date</label><input type="date" id="mDate">
-        <label for="mDur">Duration</label><input type="text" id="mDur" inputmode="decimal" placeholder="1.5 or 1:30 or 45m">
+        <label>Duration</label>
+        <div style="display:flex;gap:8px">
+          <div style="flex:1"><input type="text" id="mHrs" inputmode="decimal" placeholder="Hours" aria-label="Hours"></div>
+          <div style="flex:1"><input type="text" id="mMin" inputmode="numeric" placeholder="Minutes" aria-label="Minutes"></div>
+        </div>
         <label for="mStart">Start time (optional)</label><input type="time" id="mStart">
       </div>
       <div id="pomoWrap" class="hide">
@@ -261,7 +261,7 @@ body.mini .fullLink{display:block}
           <div style="flex:1"><label for="pBreak">Break (min)</label><input type="number" id="pBreak" min="0" max="60" inputmode="numeric"></div>
           <div style="flex:1"><label for="pLong">Every 4th (min)</label><input type="number" id="pLong" min="0" max="90" inputmode="numeric"></div>
         </div>
-        <div class="muted" style="margin-top:6px">Only focus time is logged. Your settings are remembered on this device. <a href="#" id="pReset">Reset</a></div>
+        <div class="muted" style="margin-top:6px">Sessions and breaks repeat until you stop. One entry is saved with your total focus time. Your settings are remembered on this device. <a href="#" id="pReset">Reset</a></div>
       </div>
       <button class="btn btn-primary" id="goBtn" style="width:100%;min-height:52px;margin-top:14px">Start timer</button>
       <button class="btn btn-secondary hide" id="cancelChange" style="width:100%;margin-top:8px">Cancel</button>
@@ -290,7 +290,7 @@ const $ = id => document.getElementById(id);
 const run = (fn, ...args) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e))[fn](...args));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let S = null, jobs = [], recentJobs = [], picked = null, changing = false, tick = null, clockOffset = 0;
-let pomoCount = 0, breakEnd = 0, lastPomo = null, weekDay = null, sumDay = null, beeped = false;
+let weekDay = null, sumDay = null, pomoBusy = false;
 
 const hm = m => { m = Math.round(m); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
 const hrs = m => (Math.round(m / 0.6) / 100).toFixed(2);
@@ -400,13 +400,11 @@ function refreshMode() {
   $('goBtn').textContent = changing ? 'Update running timer' : m === 'manual' ? 'Save time' :
     (S && S.running ? 'Save current and switch to this' : m === 'pomodoro' ? 'Start ' + pomo().focus + '-min session' : 'Start timer');
 }
-function parseDur(v) {
-  v = String(v).trim().toLowerCase(); let m;
-  if ((m = v.match(/^(\d+):(\d{1,2})$/))) return +m[1] * 60 + +m[2];
-  if ((m = v.match(/^(\d+(?:\.\d+)?)\s*m(in)?$/))) return Math.round(+m[1]);
-  if ((m = v.match(/^(\d+(?:\.\d+)?)\s*h?$/))) return Math.round(+m[1] * 60);
-  if ((m = v.match(/^(\d+)\s*h\s*(\d+)\s*m?$/))) return +m[1] * 60 + +m[2];
-  return 0;
+/** Hours and minutes boxes -> minutes. Hours can be decimal (1.5); 0 if blank or not a number. */
+function durMinutes(h, m) {
+  h = String(h).trim().replace(',', '.'); m = String(m).trim();
+  if ((h && !/^\d*\.?\d+$/.test(h)) || (m && !/^\d+$/.test(m))) return 0;
+  return Math.round((Number(h) || 0) * 60 + (Number(m) || 0));
 }
 $('goBtn').onclick = () => {
   const item = $('item').value;
@@ -420,12 +418,12 @@ $('goBtn').onclick = () => {
   }
   const m = segVal('mode');
   if (m === 'manual') {
-    const mins = parseDur($('mDur').value);
-    if (!mins) return msg('startMsg', 'Enter a duration like 1.5, 1:30 or 45m.');
+    const mins = durMinutes($('mHrs').value, $('mMin').value);
+    if (!mins) return msg('startMsg', 'Enter hours and/or minutes, e.g. 1 and 30.');
     const job = picked;
     return busy($('goBtn'), act('add', { date: $('mDate').value, minutes: mins, start: $('mStart').value, job: job, item: item, notes: $('notes').value }).then(r => {
       msg('startMsg', r.queued ? 'Saved ' + hm(mins) + ' on this device. It will sync when you\'re back online.' : 'Saved ' + hm(mins) + ' to ' + job.number + '.', true);
-      $('mDur').value = ''; $('mStart').value = ''; $('notes').value = ''; afterSave();
+      $('mHrs').value = ''; $('mMin').value = ''; $('mStart').value = ''; $('notes').value = ''; afterSave();
     }));
   }
   start(picked, item, $('notes').value, m);
@@ -436,7 +434,7 @@ function start(job, item, notes, mode) {
   const target = mode === 'pomodoro' ? pomo().focus : 0;
   const prev = S.running;
   // Show it right away; the server's answer (or the later sync) confirms it.
-  $('notes').value = ''; stopBreak();
+  $('notes').value = '';
   showRunning({ start: at, job: job, item: item, notes: notes, mode: mode === 'pomodoro' ? 'pomodoro' : 'timer', target: target });
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (mode === 'pomodoro' && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
@@ -495,7 +493,7 @@ function applyServer(r) {
   if (!r || queue.length) return;
   clockOffset = r.now - Date.now(); S.recent = r.recent;
   const was = S.running, cur = r.running;
-  if (!was !== !cur || (was && cur && (was.start !== cur.start || was.item !== cur.item || was.job.id !== cur.job.id || was.notes !== cur.notes || was.mode !== cur.mode))) showRunning(cur);
+  if (!was !== !cur || (was && cur && (was.start !== cur.start || was.item !== cur.item || was.job.id !== cur.job.id || was.notes !== cur.notes || was.mode !== cur.mode || was.sessionStart !== cur.sessionStart || was.breakEnd !== cur.breakEnd))) showRunning(cur);
   else renderQuick();
 }
 function refresh() { if (!queue.length && navigator.onLine) run('otState').then(applyServer).catch(() => {}); }
@@ -509,16 +507,17 @@ function showRunning(r) {
   S.running = r;
   clearInterval(tick);
   $('nowCard').classList.toggle('idle', !r);
-  $('idle').classList.toggle('hide', !!r || !!breakEnd);
+  $('idle').classList.toggle('hide', !!r);
   $('running').classList.toggle('hide', !r);
   renderQuick(); refreshMode();
   if (!r) { document.title = 'Time Tracker'; return; }
-  beeped = false;
+  pomoBusy = false;
   $('runJob').innerHTML = jobText(r.job);
   $('runItem').textContent = r.item;
   $('runNotes').value = r.notes || '';
-  $('runMode').textContent = r.mode === 'pomodoro' ? 'Pomodoro · ' + r.target + ' min focus' : 'Timer';
+  $('runMode').textContent = r.mode === 'pomodoro' ? pomoLabel(r) : 'Timer';
   $('clock').classList.toggle('pomo', r.mode === 'pomodoro');
+  $('nextPomo').classList.toggle('hide', !(r.mode === 'pomodoro' && !pomoSession(r)));
   const long = r.mode !== 'pomodoro' && now() - r.start > S.settings.longHours * 3600e3;
   $('longWarn').classList.toggle('hide', !long);
   tick = setInterval(draw, 1000); draw();
@@ -527,11 +526,21 @@ function draw() {
   const r = S.running; if (!r) return;
   const el = now() - r.start;
   if (r.mode === 'pomodoro') {
-    const left = r.target * 60000 - el;
-    if (left <= 0) return pomoDone();
-    const s = Math.ceil(left / 1000);
-    $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    document.title = '⏳ ' + $('clock').textContent + ' · ' + r.job.number;
+    const sess = pomoSession(r);
+    if (sess) {                                   // focus session counting down
+      const left = r.target * 60000 - (now() - sess);
+      if (left <= 0) return sessionDone(r);
+      $('clock').textContent = mmss(left);
+      document.title = '⏳ ' + $('clock').textContent + ' · ' + r.job.number;
+    } else if (r.breakEnd) {                      // break counting down
+      const left = r.breakEnd - now();
+      if (left <= 0) return breakDone(r);
+      $('clock').textContent = mmss(left);
+      document.title = '☕ ' + $('clock').textContent;
+    } else {                                      // paused: waiting for "Start next session"
+      $('clock').textContent = hm((r.focusMs || 0) / 60000);
+      document.title = '⏸ ' + r.job.number;
+    }
   } else {
     const s = Math.floor(el / 1000);
     $('clock').textContent = Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -570,37 +579,45 @@ $('cancelChange').onclick = endChange;
 function endChange() { changing = false; $('startTitle').textContent = 'Start something'; $('cancelChange').classList.add('hide'); refreshMode(); }
 
 // ---------- Pomodoro ----------
-function pomoDone() {
-  const r = S.running; clearInterval(tick);
-  if (beeped) return; beeped = true;
-  lastPomo = { job: r.job, item: r.item };
-  const late = now() - r.start - r.target * 60000 > 10 * 60000;  // finished while the page was closed
-  pomoCount++;
-  if (!late) beep();
-  if ('Notification' in window && Notification.permission === 'granted') new Notification('Session done', { body: r.job.number + ' · ' + r.item + '. Time for a break.' });
-  const notes = $('runNotes').value;
-  showRunning(null);
-  act('stop', { notes: notes, endMs: r.start + r.target * 60000 }).then(res => {
-    stopped(res);
-    const p = pomo(), b = pomoCount % 4 === 0 ? p.longBrk : p.brk; if (!late && b > 0) startBreak(b, pomoCount % 4 === 0); afterSave();
-  }).catch(e => msg('nowMsg', errText(e)));
+// One running timer covers every session. The server keeps the focus total (focusMs), the current
+// session's start (sessionStart, 0 on a break), sessions done (count) and when the break ends
+// (breakEnd, 0 = paused). Stop saves one entry with the total focus time.
+const LATE = 10 * 60000;  // a session or break that ended this long ago ended while the page was closed
+const mmss = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const pomoSession = r => r.sessionStart === undefined ? r.start : (r.sessionStart || 0);
+function pomoLabel(r) {
+  const n = r.count || 0, so = ' · ' + hm((r.focusMs || 0) / 60000) + ' focus so far';
+  if (pomoSession(r)) return 'Pomodoro · session ' + (n + 1) + ' · ' + r.target + ' min focus' + (n ? so : '');
+  if (r.breakEnd) return (n % 4 === 0 ? 'Long break' : 'Break') + ' · session ' + n + ' done' + so;
+  return 'Paused after session ' + n + so;
 }
-function startBreak(min, isLong) {
-  breakEnd = Date.now() + min * 60000;
-  $('breakLabel').textContent = (isLong ? 'Long break' : 'Break') + ' · session ' + pomoCount + ' done';
-  $('breakBox').classList.remove('hide'); $('idle').classList.add('hide');
-  clearInterval(tick);
-  tick = setInterval(() => {
-    const left = breakEnd - Date.now();
-    if (left <= 0) { beep(); stopBreak(); msg('nowMsg', 'Break\'s over.', true); return; }
-    const s = Math.ceil(left / 1000);
-    $('breakClock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    document.title = '☕ ' + $('breakClock').textContent;
-  }, 1000);
+function sessionDone(r) {
+  if (pomoBusy) return; pomoBusy = true;
+  const end = pomoSession(r) + r.target * 60000, late = now() - end > LATE;
+  const n = (r.count || 0) + 1, p = pomo(), b = n % 4 === 0 ? p.longBrk : p.brk;
+  r.focusMs = (r.focusMs || 0) + r.target * 60000; r.count = n; r.lastFocusEnd = end; r.sessionStart = 0;
+  if (late) r.breakEnd = 0;                     // came back long after: wait for the person
+  else if (b > 0) r.breakEnd = end + b * 60000;
+  if (!late) { beep(); notify('Session ' + n + ' done', b > 0 ? 'Time for a ' + b + '-minute break.' : 'Next session starting.'); }
+  act('pomo', { phase: 'break', atMs: end, breakMin: b, paused: late }).catch(e => msg('nowMsg', errText(e)));
+  if (!late && b === 0) return startNext(r, end);
+  showRunning(r);
 }
-function stopBreak() { if (!breakEnd) return; breakEnd = 0; clearInterval(tick); $('breakBox').classList.add('hide'); $('idle').classList.toggle('hide', !!S.running); document.title = 'Time Tracker'; }
-$('skipBreak').onclick = stopBreak;
-$('nextPomo').onclick = () => lastPomo && start(lastPomo.job, lastPomo.item, '', 'pomodoro');
+function breakDone(r) {
+  if (pomoBusy) return; pomoBusy = true;
+  if (now() - r.breakEnd > LATE) { r.breakEnd = 0; showRunning(r); return; }  // don't log focus nobody did
+  beep(); notify('Break over', 'Session ' + ((r.count || 0) + 1) + ' starting.');
+  startNext(r, r.breakEnd);
+}
+function startNext(r, at) {
+  r.sessionStart = Math.max(at, r.lastFocusEnd || 0); r.breakEnd = 0;
+  act('pomo', { phase: 'focus', atMs: r.sessionStart }).catch(e => msg('nowMsg', errText(e)));
+  showRunning(r);
+}
+$('nextPomo').onclick = () => { const r = S.running; if (r && r.mode === 'pomodoro' && !pomoSession(r)) startNext(r, now()); };
+function notify(title, body) {
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body: body }); } catch (e) { /* iPhone Safari: no page notifications */ }
+}
 function beep() {
   try {
     const a = new (window.AudioContext || window.webkitAudioContext)();
@@ -649,7 +666,8 @@ function editEntry(row, e) {
   const f = document.createElement('div'); f.className = 'edit';
   const opts = S.items.map(i => '<option' + (i.item === e.item ? ' selected' : '') + '>' + esc(i.item) + '</option>').join('') + (S.items.some(i => i.item === e.item) ? '' : '<option selected>' + esc(e.item) + '</option>');
   f.innerHTML = '<label>Date</label><input type="date" data-k="date" value="' + e.date + '">' +
-    '<label>Duration</label><input type="text" data-k="dur" value="' + hm(e.minutes) + '">' +
+    '<label>Duration</label><div style="display:flex;gap:8px"><div style="flex:1"><input type="text" data-k="hrs" inputmode="decimal" placeholder="Hours" aria-label="Hours" value="' + Math.floor(e.minutes / 60) + '"></div>' +
+    '<div style="flex:1"><input type="text" data-k="min" inputmode="numeric" placeholder="Minutes" aria-label="Minutes" value="' + (e.minutes % 60) + '"></div></div>' +
     '<label>Start time (optional)</label><input type="time" data-k="start" value="' + (e.start || '') + '">' +
     '<label>Item</label><select data-k="item">' + opts + '</select>' +
     '<label>Notes</label><textarea data-k="notes">' + esc(e.notes) + '</textarea>' +
@@ -658,8 +676,8 @@ function editEntry(row, e) {
   const k = n => f.querySelector('[data-k="' + n + '"]');
   f.querySelector('[data-act="cancel"]').onclick = () => f.remove();
   f.querySelector('[data-act="save"]').onclick = () => {
-    const mins = parseDur(k('dur').value);
-    if (!mins) { k('m').innerHTML = '<div class="msg err">Enter a duration like 1.5, 1:30 or 45m.</div>'; return; }
+    const mins = durMinutes(k('hrs').value, k('min').value);
+    if (!mins) { k('m').innerHTML = '<div class="msg err">Enter hours and/or minutes, e.g. 1 and 30.</div>'; return; }
     run('otUpdateEntry', { id: e.id, date: k('date').value, minutes: mins, start: k('start').value, item: k('item').value, notes: k('notes').value })
       .then(() => loadWeek(weekData.from)).catch(x => k('m').innerHTML = '<div class="msg err">' + esc(errText(x)) + '</div>');
   };
