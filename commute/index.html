@@ -68,7 +68,7 @@ th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: l
 th { background: var(--surface-alt); font-weight: 600; white-space: nowrap; position: sticky; top: 0; }
 td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 td.nw { white-space: nowrap; }
-td.note { min-width: 240px; }
+td.note { min-width: 320px; }
 td.jc { min-width: 150px; }
 tr.need td { background: var(--warn-bg); }
 tr.bad td { background: var(--danger-bg); }
@@ -91,17 +91,24 @@ tr.bad td { background: var(--danger-bg); }
 
   <div class="grid2" id="top">
     <section class="card">
-      <h2>Daily run</h2>
+      <h2>Weekly run</h2>
       <div class="status-line">Mode: <span id="mode" class="mode PREVIEW">…</span></div>
       <p class="muted small" id="modeHelp"></p>
       <button class="btn btn-secondary" id="modeBtn" disabled>…</button>
       <div class="status-line" style="margin-top:12px"><b>Last run:</b> <span id="lastRun" class="muted">…</span></div>
       <div class="status-line small" id="trigger"></div>
+      <h3 style="margin:16px 0 4px;font-size:1rem">Weekly email</h3>
+      <p class="muted small">Each tech's supervisor (Employee Directory) gets their own techs. These people also get the full report:</p>
+      <div class="row">
+        <label class="f" style="flex:1 1 220px">Full report to<input type="text" id="reportTo" placeholder="name@barretts.tech, …" autocomplete="off"></label>
+        <button class="btn btn-secondary" id="reportBtn">Save</button>
+      </div>
+      <div id="reportMsg" class="msg small"></div>
     </section>
 
     <section class="card" id="runCard">
       <h2>Run days by hand</h2>
-      <p class="muted small">Preview writes the log only. Apply changes QuickBooks Time. Both ignore the daily-run mode. A morning or evening already changed is never changed again, and an end that already has a Morning or Evening break punch (the old auto break or a hand edit) is skipped.</p>
+      <p class="muted small">Preview writes the log only. Apply changes QuickBooks Time. Both ignore the weekly-run mode. A morning or evening already changed is never changed again, and an end that already has a Morning or Evening break punch (the old auto break or a hand edit) is skipped.</p>
       <div class="row">
         <label class="f">From<input type="date" id="rrFrom"></label>
         <label class="f">To<input type="date" id="rrTo"></label>
@@ -125,13 +132,19 @@ tr.bad td { background: var(--danger-bg); }
       <label class="check"><input type="checkbox" id="every"> Show every run</label>
       <button class="btn btn-secondary" id="loadBtn">Show</button>
     </div>
+    <div class="row" style="margin-top:8px">
+      <label class="f">Group<select id="fGroup"><option value="">All groups</option></select></label>
+      <label class="f">Tech<select id="fTech"><option value="">All techs</option></select></label>
+      <label class="check"><input type="checkbox" id="fNeed"> Only what needs a look</label>
+      <button class="btn btn-secondary btn-sm" id="emailMeBtn" title="Email this date range's report to yourself, as managers will get it">Email me this report</button>
+    </div>
     <div id="stats" class="stats"></div>
     <div id="logMsg" class="msg small"></div>
     <div class="table-wrap">
       <table>
         <thead><tr>
           <th>Date</th><th>Tech</th><th>Side</th><th>Action</th><th>Punch</th><th class="num">Transit</th><th class="num">Commute</th>
-          <th>Transit now</th><th>Break</th><th class="num">Deducted</th><th>Note</th><th>Job code / service item</th><th>Run</th><th></th>
+          <th>Transit now</th><th>Break</th><th class="num">Deducted</th><th>Why</th><th>Job code / service item</th><th>Run</th><th></th>
         </tr></thead>
         <tbody id="log"><tr><td colspan="14" class="empty">Loading…</td></tr></tbody>
       </table>
@@ -182,14 +195,18 @@ run('commuteInit', [], d => {
   renderMode(d.mode);
   renderLastRun(d.lastRun);
   $('trigger').innerHTML = d.triggerOn
-    ? '<span class="ok">Daily run is on</span> <span class="muted">(5 AM, previous day)</span>'
-    : '<span class="err">Daily run is off.</span> <span class="muted">Run installDailyTrigger in the script editor as automations@.</span>';
+    ? '<span class="ok">Weekly run is on</span> <span class="muted">(Saturdays 5 AM: the 7 days before, then the email)</span>'
+    : '<span class="muted">Weekly run is off: runs only happen by hand. To turn it on, run installWeeklyTrigger in the script editor as automations@.</span>';
+  $('reportTo').value = (d.reportTo || []).join(', ');
   $('period').innerHTML = d.payPeriods.map((p, i) => '<option value="' + i + '">' + esc(p.label) + '</option>').join('') +
     '<option value="custom">Custom dates…</option>';
   $('from').value = d.payPeriods[0].start; $('to').value = d.payPeriods[0].end;
   $('rrFrom').value = d.yesterday; $('rrTo').value = d.yesterday;
   $('rrFrom').max = d.yesterday; $('rrTo').max = d.yesterday;
   renderTechs(d.techs);
+  const groups = [...new Set(d.techs.map(t => t.department).filter(Boolean))].sort();
+  $('fGroup').innerHTML = '<option value="">All groups</option>' + groups.map(g => '<option>' + esc(g) + '</option>').join('');
+  fillTechFilter();
   loadLog();
 }, e => {
   $('loadErr').textContent = msgOf(e);
@@ -204,8 +221,8 @@ function renderMode(mode) {
   $('mode').className = 'mode ' + mode;
   $('mode').textContent = mode === 'LIVE' ? 'Live' : 'Preview';
   $('modeHelp').textContent = mode === 'LIVE'
-    ? 'The 5 AM run changes timesheets in QuickBooks Time.'
-    : 'The 5 AM run (if installed) only writes the log. Nothing in QuickBooks Time changes.';
+    ? 'The Saturday run changes timesheets in QuickBooks Time.'
+    : 'The Saturday run (once installed) only writes the log and emails the report. Nothing in QuickBooks Time changes.';
   $('modeBtn').disabled = false;
   $('modeBtn').className = 'btn ' + (mode === 'LIVE' ? 'btn-secondary' : 'btn-danger');
   $('modeBtn').textContent = mode === 'LIVE' ? 'Switch to Preview' : 'Switch to Live';
@@ -213,8 +230,8 @@ function renderMode(mode) {
 $('modeBtn').addEventListener('click', () => {
   const to = state.mode === 'LIVE' ? 'PREVIEW' : 'LIVE';
   const ask = to === 'LIVE'
-    ? 'Switch the daily run to Live?\n\nFrom the next 5 AM run, commute time is moved onto Morning and Evening break punches in QuickBooks Time.\n\nTurn off the QuickBooks Time automatic morning break the same day.'
-    : 'Switch the daily run to Preview?\n\nThe 5 AM run will only write the log. Changes already made stay in QuickBooks Time.';
+    ? 'Switch the weekly run to Live?\n\nFrom the next Saturday run, commute time is moved onto Morning and Evening break punches in QuickBooks Time.\n\nTurn off the QuickBooks Time automatic morning break the same day.'
+    : 'Switch the weekly run to Preview?\n\nThe Saturday run will only write the log and email the report. Changes already made stay in QuickBooks Time.';
   if (!confirm(ask)) return;
   $('modeBtn').disabled = true;
   run('commuteSetMode', [to], renderMode, e => { $('modeBtn').disabled = false; alert(msgOf(e)); });
@@ -225,7 +242,7 @@ function renderLastRun(r) {
   $('lastRun').innerHTML = esc(fmtWhen(r.at)) + ' · ' + esc(r.by) + ' · ' + esc(r.mode === 'LIVE' ? 'Applied' : 'Preview') +
     ' · ' + esc(r.dates) + (r.tech ? ' (one tech)' : '') + (r.sides && r.sides !== 'both' ? ' (' + esc(r.sides) + ' only)' : '') + '<br>' +
     (r.ok ? '<span class="ok">OK</span> ' + esc(countsText(r.counts)) + (r.deducted ? ', ' + r.deducted + ' min deducted' : '') +
-            (r.stoppedBefore ? ' <span class="err">Stopped before ' + esc(r.stoppedBefore) + ' (time limit); run again from there.</span>' : '')
+            (r.stoppedBefore ? ' <span class="err">Stopped before ' + esc(r.stoppedBefore) + ' (' + esc(r.stopReason || 'time limit') + '); run again from there.</span>' : '')
           : '<span class="err">Failed: ' + esc(r.error) + '</span>');
 }
 
@@ -253,11 +270,28 @@ function loadLog() {
   run('commuteLog', [from, to, $('every').checked], rows => {
     $('loadBtn').disabled = false;
     setMsg($('logMsg'), '');
-    renderLog(rows);
+    state.logRows = rows;
+    renderLog();
   }, e => { $('loadBtn').disabled = false; setMsg($('logMsg'), msgOf(e), 'err'); });
 }
 
-function renderLog(rows) {
+function fillTechFilter() {
+  const g = $('fGroup').value, keep = $('fTech').value;
+  const list = state.techs.filter(t => !g || t.department === g);
+  $('fTech').innerHTML = '<option value="">' + (g ? 'All in ' + esc(g) : 'All techs') + '</option>' +
+    list.map(t => '<option value="' + esc(t.userId || t.tech) + '">' + esc(t.tech) + '</option>').join('');
+  if (list.some(t => (t.userId || t.tech) === keep)) $('fTech').value = keep;
+}
+$('fGroup').addEventListener('change', () => { fillTechFilter(); renderLog(); });
+$('fTech').addEventListener('change', () => renderLog());
+$('fNeed').addEventListener('change', () => renderLog());
+
+function renderLog() {
+  const g = $('fGroup').value, tech = $('fTech').value, needOnly = $('fNeed').checked;
+  const rows = (state.logRows || []).filter(r =>
+    (!g || r.department === g) &&
+    (!tech || r.userId === tech || r.tech === tech) &&
+    (!needOnly || r.action === 'Flagged' || r.action === 'Error'));
   const c = {}; let deducted = 0; let live = 0;
   rows.forEach(r => {
     c[r.action] = (c[r.action] || 0) + 1;
@@ -273,7 +307,10 @@ function renderLog(rows) {
     '<span>Made live: <b>' + live + '</b></span>',
   ].join('') : '';
 
-  if (!rows.length) { $('log').innerHTML = '<tr><td colspan="14" class="empty">Nothing in the log for these dates.</td></tr>'; return; }
+  if (!rows.length) {
+    $('log').innerHTML = '<tr><td colspan="14" class="empty">' + ((state.logRows || []).length ? 'Nothing matches these filters.' : 'Nothing in the log for these dates.') + '</td></tr>';
+    return;
+  }
   $('log').innerHTML = rows.map((r, i) => {
     const cls = r.action === 'Error' ? 'bad' : r.action === 'Flagged' ? 'need' : '';
     const tag = r.action.split(' ')[0];
@@ -290,7 +327,7 @@ function renderLog(rows) {
       '<td class="nw">' + esc(r.transitNow) + '</td>' +
       '<td class="nw">' + esc(r.breakSpan) + '</td>' +
       '<td class="num">' + esc(r.deducted) + '</td>' +
-      '<td class="note">' + esc(r.note) + '</td>' +
+      '<td class="note">' + esc(r.why || r.note) + '</td>' +
       '<td class="jc">' + esc([r.jobCode, r.serviceItem].filter(Boolean).join(' / ')) + '</td>' +
       '<td class="nw"><span class="mode ' + esc(r.mode) + '" style="font-size:.7rem">' + (r.mode === 'LIVE' ? 'Live' : 'Preview') + '</span>' +
         '<div class="prev">' + esc(fmtWhen(r.runTime)) + '</div></td>' +
@@ -310,6 +347,26 @@ function renderLog(rows) {
     $('runCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
 }
+
+/* ---------- weekly email ---------- */
+$('reportBtn').addEventListener('click', () => {
+  $('reportBtn').disabled = true;
+  run('commuteSaveReportTo', [$('reportTo').value], list => {
+    $('reportBtn').disabled = false;
+    $('reportTo').value = list.join(', ');
+    setMsg($('reportMsg'), list.length ? 'Saved.' : 'Saved: only supervisors will get it.', 'ok');
+  }, e => { $('reportBtn').disabled = false; setMsg($('reportMsg'), msgOf(e), 'err'); });
+});
+$('emailMeBtn').addEventListener('click', () => {
+  const [from, to] = range();
+  if (!from || !to) { setMsg($('logMsg'), 'Pick both dates.', 'err'); return; }
+  $('emailMeBtn').disabled = true;
+  setMsg($('logMsg'), 'Sending…');
+  run('commuteEmailMe', [from, to], email => {
+    $('emailMeBtn').disabled = false;
+    setMsg($('logMsg'), 'Sent to ' + email + ' (all techs, ' + fmtDay(from) + ' to ' + fmtDay(to) + ').', 'ok');
+  }, e => { $('emailMeBtn').disabled = false; setMsg($('logMsg'), msgOf(e), 'err'); });
+});
 
 /* ---------- run days by hand ---------- */
 $('rrFrom').addEventListener('change', () => { if (!$('rrTo').value || $('rrTo').value < $('rrFrom').value) $('rrTo').value = $('rrFrom').value; });
@@ -332,12 +389,14 @@ function runDays(apply) {
     $('rrPreview').disabled = $('rrApply').disabled = false;
     const s = res.summary;
     setMsg($('rrMsg'), (apply ? 'Applied: ' : 'Preview: ') + countsText(s.counts) + (s.deducted ? ', ' + s.deducted + ' min deducted' : '') + '.' +
-      (s.stoppedBefore ? ' Stopped before ' + fmtDay(s.stoppedBefore) + ' (time limit): run again from there.' : ''), s.stoppedBefore ? 'err' : 'ok');
+      (s.stoppedBefore ? ' Stopped before ' + fmtDay(s.stoppedBefore) + ' (' + (s.stopReason || 'time limit') + '): run again from there.' : ''), s.stoppedBefore ? 'err' : 'ok');
     renderLastRun(res.lastRun);
     // Show the days just run in the log.
     $('period').value = 'custom';
     document.querySelectorAll('.custom').forEach(el => el.classList.remove('hidden'));
     $('from').value = from; $('to').value = to;
+    const t = $('rrTech').value;
+    if (t) { $('fGroup').value = ''; fillTechFilter(); $('fTech').value = t; }
     loadLog();
   }, e => {
     $('rrPreview').disabled = $('rrApply').disabled = false;
