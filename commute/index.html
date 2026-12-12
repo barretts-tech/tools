@@ -112,6 +112,7 @@ tr.bad td { background: var(--danger-bg); }
       <div class="row">
         <label class="f">From<input type="date" id="rrFrom"></label>
         <label class="f">To<input type="date" id="rrTo"></label>
+        <label class="f">Group<select id="rrGroup"><option value="">All groups</option></select></label>
         <label class="f">Tech<select id="rrTech"><option value="">All techs</option></select></label>
         <label class="f">Ends<select id="rrEnds"><option value="both">Morning and evening</option><option value="AM">Morning only</option><option value="PM">Evening only</option></select></label>
       </div>
@@ -135,9 +136,11 @@ tr.bad td { background: var(--danger-bg); }
     <div class="row" style="margin-top:8px">
       <label class="f">Group<select id="fGroup"><option value="">All groups</option></select></label>
       <label class="f">Tech<select id="fTech"><option value="">All techs</option></select></label>
+      <label class="f">Ends<select id="fEnds"><option value="both">Morning and evening</option><option value="AM">Morning only</option><option value="PM">Evening only</option></select></label>
       <label class="check"><input type="checkbox" id="fNeed"> Only what needs a look</label>
       <button class="btn btn-secondary btn-sm" id="emailMeBtn" title="Email this date range's report to yourself, as managers will get it">Email me this report</button>
     </div>
+    <p class="muted small" style="margin:6px 0 0">The filters only change what's shown. The log shows the latest result for each morning and evening in these dates, from any run.</p>
     <div id="stats" class="stats"></div>
     <div id="logMsg" class="msg small"></div>
     <div class="table-wrap">
@@ -205,8 +208,9 @@ run('commuteInit', [], d => {
   $('rrFrom').max = d.yesterday; $('rrTo').max = d.yesterday;
   renderTechs(d.techs);
   const groups = [...new Set(d.techs.map(t => t.department).filter(Boolean))].sort();
-  $('fGroup').innerHTML = '<option value="">All groups</option>' + groups.map(g => '<option>' + esc(g) + '</option>').join('');
+  $('fGroup').innerHTML = $('rrGroup').innerHTML = '<option value="">All groups</option>' + groups.map(g => '<option>' + esc(g) + '</option>').join('');
   fillTechFilter();
+  fillRunTechs();
   loadLog();
 }, e => {
   $('loadErr').textContent = msgOf(e);
@@ -240,7 +244,7 @@ $('modeBtn').addEventListener('click', () => {
 function renderLastRun(r) {
   if (!r) { $('lastRun').textContent = 'none yet'; return; }
   $('lastRun').innerHTML = esc(fmtWhen(r.at)) + ' · ' + esc(r.by) + ' · ' + esc(r.mode === 'LIVE' ? 'Applied' : 'Preview') +
-    ' · ' + esc(r.dates) + (r.tech ? ' (one tech)' : '') + (r.sides && r.sides !== 'both' ? ' (' + esc(r.sides) + ' only)' : '') + '<br>' +
+    ' · ' + esc(r.dates) + (r.tech ? (/^\d+$/.test(r.tech) ? ' (one tech)' : ' (' + esc(r.tech) + ')') : '') + (r.sides && r.sides !== 'both' ? ' (' + esc(r.sides) + ' only)' : '') + '<br>' +
     (r.ok ? '<span class="ok">OK</span> ' + esc(countsText(r.counts)) + (r.deducted ? ', ' + r.deducted + ' min deducted' : '') +
             (r.stoppedBefore ? ' <span class="err">Stopped before ' + esc(r.stoppedBefore) + ' (' + esc(r.stopReason || 'time limit') + '); run again from there.</span>' : '')
           : '<span class="err">Failed: ' + esc(r.error) + '</span>');
@@ -282,14 +286,25 @@ function fillTechFilter() {
     list.map(t => '<option value="' + esc(t.userId || t.tech) + '">' + esc(t.tech) + '</option>').join('');
   if (list.some(t => (t.userId || t.tech) === keep)) $('fTech').value = keep;
 }
+// The run box's tech list follows its group (only techs with a QB User ID can be run one at a time).
+function fillRunTechs() {
+  const g = $('rrGroup').value, keep = $('rrTech').value;
+  const list = state.techs.filter(t => t.userId && (!g || t.department === g));
+  $('rrTech').innerHTML = '<option value="">' + (g ? 'All in ' + esc(g) : 'All techs') + '</option>' +
+    list.map(t => '<option value="' + esc(t.userId) + '">' + esc(t.tech) + '</option>').join('');
+  if (list.some(t => t.userId === keep)) $('rrTech').value = keep;
+}
+$('rrGroup').addEventListener('change', fillRunTechs);
 $('fGroup').addEventListener('change', () => { fillTechFilter(); renderLog(); });
 $('fTech').addEventListener('change', () => renderLog());
+$('fEnds').addEventListener('change', () => renderLog());
 $('fNeed').addEventListener('change', () => renderLog());
 
 function renderLog() {
-  const g = $('fGroup').value, tech = $('fTech').value, needOnly = $('fNeed').checked;
+  const g = $('fGroup').value, tech = $('fTech').value, needOnly = $('fNeed').checked, ends = $('fEnds').value;
   const rows = (state.logRows || []).filter(r =>
     (!g || r.department === g) &&
+    (ends === 'both' || r.side === ends || r.side === 'AM/PM') &&
     (!tech || r.userId === tech || r.tech === tech) &&
     (!needOnly || r.action === 'Flagged' || r.action === 'Error'));
   const c = {}; let deducted = 0; let live = 0;
@@ -338,6 +353,7 @@ function renderLog() {
   $('log').querySelectorAll('[data-rerun]').forEach(b => b.addEventListener('click', () => {
     const r = rows[Number(b.dataset.rerun)];
     $('rrFrom').value = r.date; $('rrTo').value = r.date;
+    $('rrGroup').value = ''; fillRunTechs();
     if (![...$('rrTech').options].some(o => o.value === r.userId)) {
       $('rrTech').insertAdjacentHTML('beforeend', '<option value="' + esc(r.userId) + '">' + esc(r.tech) + '</option>');
     }
@@ -378,14 +394,15 @@ function runDays(apply) {
   if (!from) { setMsg($('rrMsg'), 'Pick a day.', 'err'); return; }
   if (to < from) { setMsg($('rrMsg'), 'The To date is before the From date.', 'err'); return; }
   const opt = $('rrTech').selectedOptions[0];
-  const who = opt.value ? opt.textContent : 'all techs';
+  const group = $('rrGroup').value;
+  const who = opt.value ? opt.textContent : group ? 'everyone in ' + group : 'all techs';
   const ends = $('rrEnds').value;
   const endsText = ends === 'AM' ? 'mornings only' : ends === 'PM' ? 'evenings only' : 'mornings and evenings';
   const days = from === to ? fmtDay(from) : fmtDay(from) + ' to ' + fmtDay(to);
   if (apply && !confirm('Apply to QuickBooks Time?\n\n' + days + ', ' + who + ', ' + endsText + '.\n\nTimesheets will change. Flagged days are left alone.')) return;
   $('rrPreview').disabled = $('rrApply').disabled = true;
   setMsg($('rrMsg'), (apply ? 'Applying ' : 'Previewing ') + days + ' for ' + who + ', ' + endsText + '… (a long range can take a few minutes)');
-  run('commuteRun', [from, to, $('rrTech').value || '', ends, apply], res => {
+  run('commuteRun', [from, to, $('rrTech').value || '', ends, apply, group], res => {
     $('rrPreview').disabled = $('rrApply').disabled = false;
     const s = res.summary;
     setMsg($('rrMsg'), (apply ? 'Applied: ' : 'Preview: ') + countsText(s.counts) + (s.deducted ? ', ' + s.deducted + ' min deducted' : '') + '.' +
@@ -395,8 +412,9 @@ function runDays(apply) {
     $('period').value = 'custom';
     document.querySelectorAll('.custom').forEach(el => el.classList.remove('hidden'));
     $('from').value = from; $('to').value = to;
-    const t = $('rrTech').value;
-    if (t) { $('fGroup').value = ''; fillTechFilter(); $('fTech').value = t; }
+    // Show the log the way it was run: same group, tech and ends.
+    $('fGroup').value = group; fillTechFilter(); $('fTech').value = $('rrTech').value;
+    $('fEnds').value = ends;
     loadLog();
   }, e => {
     $('rrPreview').disabled = $('rrApply').disabled = false;
@@ -408,8 +426,7 @@ function runDays(apply) {
 const val = v => (v == null ? '' : String(v));
 function renderTechs(techs) {
   state.techs = techs;
-  $('rrTech').innerHTML = '<option value="">All techs</option>' +
-    techs.filter(t => t.userId).map(t => '<option value="' + esc(t.userId) + '">' + esc(t.tech) + '</option>').join('');
+  fillRunTechs();
   const box = (t, i, side) => '<td class="num"><input type="number" min="0" max="150" step="1" inputmode="numeric" data-i="' + i +
     '" data-side="' + side + '" value="' + val(t[side]) + '"' + (side === 'evening' ? ' placeholder="' + val(t.morning) + '"' : '') +
     ' aria-label="' + (side === 'morning' ? 'Morning' : 'Evening') + ' minutes for ' + esc(t.tech) + '"></td>';
